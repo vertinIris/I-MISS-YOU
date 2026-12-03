@@ -1074,3 +1074,173 @@ body.forum-page {
     transform: none !important;
   }
 }
+
+/* ---------- 标本柜：隔板 + 可读铭牌，不再把后排缩没 ---------- */
+html.archive-cabinet .archive-orbit-stage {
+  min-height: 0 !important;
+  height: auto !important;
+  perspective: none !important;
+  padding: 18px 16px 22px !important;
+  background:
+    linear-gradient(#6a5a3a, #6a5a3a) 6% 46% / 88% 8px no-repeat,
+    linear-gradient(#6a5a3a, #6a5a3a) 6% 92% / 88% 8px no-repeat,
+    linear-gradient(180deg, #121a2b 0%, #0E1420 100%) !important;
+  border: 1px solid rgba(232, 197, 106, 0.35) !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 0 8px rgba(18, 22, 32, 0.65) !important;
+}
+html.archive-cabinet .archive-orbit-ring {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 28px 12px !important;
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+  inset: auto !important;
+}
+html.archive-cabinet .archive-float.is-cabinet-item {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.archive-cabinet .archive-float.is-cabinet-item:nth-child(n + 5) {
+  transform: translateY(-6px) scale(0.96) !important;
+}
+html.archive-cabinet .character-archive-card {
+  min-height: 148px;
+  background: linear-gradient(180deg, #1c2436, #121826) !important;
+  border: 1px solid rgba(232, 197, 106, 0.45) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+html.archive-cabinet .character-archive-line,
+html.archive-cabinet .character-archive-cta {
+  display: block !important;
+}
+html.archive-cabinet .character-archive-cat {
+  color: #E8C56A !important;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 卷宗：厚书脊，标题靠左 ---------- */
+#worldview .section-header,
+#worldview .lore-priority-note {
+  text-align: left;
+  margin-inline: 0;
+}
+#worldview .section-label { letter-spacing: 0.06em; }
+#worldview .lore-spine {
+  width: 2.6rem;
+  background: #1A2436 !important;
+  color: #E8C56A !important;
+  border-right: 3px solid #E8C56A;
+}
+#worldview .lore-card--dossier {
+  background:
+    linear-gradient(90deg, #1A2436 0 2.6rem, rgba(238, 242, 248, 0.05) 2.6rem) !important;
+}
+
+/* ---------- 讨论：布告与信纸，值班章不是黄条 ---------- */
+.stf-staff-bar {
+  background: transparent !important;
+  border: 1px dashed rgba(232, 197, 106, 0.55) !important;
+  box-shadow: none !important;
+  color: #E8C56A !important;
+}
+.stf-staff-badge {
+  background: transparent !important;
+  color: #E8C56A !important;
+  letter-spacing: 0.06em;
+}
+.stf-discuss-tools .stf-filter-btn {
+  border: 1px solid rgba(238, 242, 248, 0.16);
+  background: rgba(14, 20, 32, 0.35);
+}
+.stf-composer,
+#stf-quick-composer {
+  background: #151D2D !important;
+  border: 1px solid rgba(238, 242, 248, 0.18) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.stf-composer .btn-primary,
+#stf-quick-composer .btn-primary,
+.stf-submit-btn,
+button[data-action="submit-post"] {
+  background: #6D8FD6 !important;
+  color: #0E1420 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 公共频段：信号条，不是聊天气泡 ---------- */
+.stf-chat-log-note {
+  margin: 0 0 8px;
+  color: #8998B2;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.stf-chat-message {
+  display: block;
+  margin: 0 0 8px;
+  background: transparent;
+}
+.stf-chat-slip {
+  border-left: 3px solid #6D8FD6;
+  padding: 6px 8px 8px;
+  background: rgba(14, 20, 32, 0.55);
+}
+.stf-chat-avatar { display: none !important; }
+.stf-chat-bubble { background: transparent !important; box-shadow: none !important; }
+.stf-chat-text { margin: 4px 0 0; color: #EEF2F8; }
+.stf-chat-acts { display: flex; gap: 8px; margin-top: 6px; }
+.stf-chat-act {
+  border: 0;
+  background: transparent;
+  color: #A8C4F0;
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+}
+.stf-chat-act:focus-visible { outline: 2px solid #A8C4F0; outline-offset: 2px; }
+
+.stf-letters {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid rgba(238, 242, 248, 0.16);
+  background: #121826;
+}
+.stf-letters h3 {
+  margin: 0 0 6px;
+  font-family: "Noto Serif SC", serif;
+  font-weight: 500;
+  color: #EEF2F8;
+}
+.stf-letters-note,
+.stf-letters-status { color: #8998B2; font-size: 0.82rem; }
+.stf-letters label { display: block; margin: 8px 0; color: #C7D2E4; font-size: 0.82rem; }
+.stf-letters input,
+.stf-letters textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  box-sizing: border-box;
+  background: #0E1420;
+  color: #EEF2F8;
+  border: 1px solid rgba(238, 242, 248, 0.2);
+}
+.stf-letters button {
+  background: #6D8FD6;
+  color: #0E1420;
+  border: 0;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.stf-letters-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.stf-letter-who { margin: 0; color: #E8C56A; font-size: 0.75rem; }
+.stf-letter-body { margin: 2px 0 10px; color: #EEF2F8; }

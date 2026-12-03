@@ -520,6 +520,41 @@
             return cb && cb(false, e, null);
         }
     }
+    function hideChat(id, cb) {
+        if (!client || !id) return cb && cb(false);
+        client.from('forum_chat').update({ is_hidden: true }).eq('id', id).then(function (res) {
+            if (res.error) {
+                console.warn('[forum-cloud] 隐藏聊天失败', res.error);
+                return cb && cb(false);
+            }
+            cb && cb(true);
+        }).catch(function () { cb && cb(false); });
+    }
+    function getChannelSlowMs(cb) {
+        if (!client) return cb && cb(0);
+        client.from('stf_channel_policy').select('slow_ms').eq('id', 1).maybeSingle().then(function (res) {
+            if (res.error || !res.data) return cb && cb(0);
+            cb && cb(Number(res.data.slow_ms) || 0);
+        }).catch(function () { cb && cb(0); });
+    }
+    function listLetters(cb) {
+        if (!client) return cb && cb([], { code: 'NO_CLIENT' });
+        client.from('stf_letters').select('id,sender_id,sender_name,recipient_name,body,created_at').order('created_at', { ascending: false }).limit(30).then(function (res) {
+            if (res.error) return cb && cb([], res.error);
+            cb && cb(res.data || [], null);
+        }).catch(function (e) { cb && cb([], e); });
+    }
+    function sendLetter(payload, cb) {
+        if (!client) return cb && cb(false, { code: 'NO_CLIENT' });
+        client.from('stf_letters').insert({
+            sender_name: payload.senderName,
+            recipient_name: payload.recipientName,
+            body: payload.body
+        }).select('id').then(function (res) {
+            if (res.error) return cb && cb(false, res.error);
+            cb && cb(true, null);
+        }).catch(function (e) { cb && cb(false, e); });
+    }
     function onChatRealtime(cb) {
         if (typeof cb === 'function') chatListeners.push(cb);
     }
@@ -592,6 +627,10 @@
         isChatTableMissing: function () { return chatTableMissing; },
         pullChat: pullChat,
         pushChat: pushChat,
+        hideChat: hideChat,
+        getChannelSlowMs: getChannelSlowMs,
+        listLetters: listLetters,
+        sendLetter: sendLetter,
         onChatRealtime: onChatRealtime
     };
 

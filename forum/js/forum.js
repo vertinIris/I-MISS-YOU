@@ -281,7 +281,7 @@
         if (roleEl && on) {
             var u = currentUser();
             var role = (u && u.role) || 'admin';
-            roleEl.textContent = role === 'moderator' ? '版主模式' : '管理员模式';
+            roleEl.textContent = role === 'moderator' ? '值班 · 版主' : '值班 · 档案处';
         }
     }
 
@@ -2298,39 +2298,20 @@
             return { radius: radius, yLift: -28 };
         }
 
-        function paint(angleDeg) {
-            var n = cards.length;
-            var m = layoutMetrics();
-            var step = 360 / n;
-            cards.forEach(function (card, i) {
-                var a = (angleDeg + step * i) * Math.PI / 180;
-                /* XZ 绕 Y 公转；卡片本身不 rotateY → 始终正面朝向镜头（billboard） */
-                var x = Math.sin(a) * m.radius;
-                var z = Math.cos(a) * m.radius;
-                var depth = (z + m.radius) / (2 * m.radius);
-                var scale = 0.68 + depth * 0.4;
-                var opacity = 0.32 + depth * 0.68;
-                var bright = 0.52 + depth * 0.55;
-                card.style.transform =
-                    'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px,' + m.yLift + 'px,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
-                card.style.zIndex = String(100 + Math.round(depth * 100));
-                card.style.opacity = String(opacity.toFixed(3));
-                card.style.filter = 'brightness(' + bright.toFixed(3) + ')';
-                card.classList.add('is-orbit-item');
+        /* 标本柜：两层隔板，卡片正面可读。
+           旧的绕 Y 公转把后排缩到看不清，用户预览里就是这个问题。 */
+        function paint() {
+            cards.forEach(function (card) {
+                card.classList.add('is-orbit-item', 'is-cabinet-item');
+                card.style.removeProperty('transform');
+                card.style.removeProperty('z-index');
+                card.style.removeProperty('opacity');
+                card.style.removeProperty('filter');
             });
         }
 
-        function loop(ts) {
-            if (!document.documentElement.classList.contains('archive-orbit-active')) {
-                rafId = 0;
-                return;
-            }
-            var last = loop._last || ts;
-            var dt = Math.min(48, ts - last);
-            loop._last = ts;
-            if (!paused) baseAngle = (baseAngle + DEG_PER_MS * dt) % 360;
-            paint(baseAngle);
-            rafId = requestAnimationFrame(loop);
+        function loop() {
+            rafId = 0;
         }
 
         function startLoop() {
@@ -2350,12 +2331,13 @@
             document.documentElement.classList.toggle('archive-orbit-active', !!on);
             if (on) {
                 cards.forEach(function (card) { ring.appendChild(card); });
-                paint(baseAngle);
-                startLoop();
+                document.documentElement.classList.add('archive-cabinet');
+                paint();
             } else {
+                document.documentElement.classList.remove('archive-cabinet');
                 stopLoop();
                 cards.forEach(function (card) {
-                    card.classList.remove('is-orbit-item');
+                    card.classList.remove('is-orbit-item', 'is-cabinet-item');
                     card.style.removeProperty('transform');
                     card.style.removeProperty('z-index');
                     card.style.removeProperty('opacity');

@@ -858,6 +858,59 @@ body::after {
 @media (pointer: coarse) {
   .magnetic { transform: none !important; }
 }
+
+/* ---------- 听众来信：撕口不得按整封信的高度百分比裁 ----------
+   .sig-envelope-top 的 polygon 用 10%–22% 当锯齿。
+   信里的投稿一多，这些百分比变成几百像素的巨齿，把第一张日志卡切掉。
+   撕口改成固定 12px，不再裁内容。 */
+.sn-envelope.sig-envelope-top {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  position: relative;
+  overflow: hidden;
+  margin-top: 1.25rem;
+  padding: 28px 18px 18px;
+  background: #1B1522 !important;
+  border: 1px solid rgba(247, 243, 247, 0.22) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.sn-envelope.sig-envelope-top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, transparent 50%, #120E16 50%) left top / 12px 12px repeat-x;
+}
+.sn-envelope__flap {
+  height: 12px !important;
+  max-height: 12px !important;
+}
+#community {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+#community .sn-letter-card.community-card {
+  background: #241C28 !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(247, 243, 247, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1.15rem 0.2rem 1.25rem !important;
+}
+#community .today-pick {
+  margin-bottom: 0.5rem;
+}
+#diary .diary-entry {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(247, 243, 247, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
 @media (max-width: 880px) {
   /* 刊目对页合拢为单栏：中缝让位，右页接管上分隔线 */
   .diary-book { grid-template-columns: 1fr; }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:01:12.209Z",
+  "generatedAt": "2026-12-03T15:31:55.660Z",
   "stage": "phase-2",
   "bundles": {
     "main": {
@@ -13,11 +13,11 @@
     },
     "forum": {
       "name": "bundle-forum.js",
-      "srcSize": 313953,
-      "dstSize": 152404,
-      "ratio": "48.5",
-      "saved": "51.5",
-      "sri": "sha384-xVfBoGHwxAehFYh/thssUVKil6YmQl+kCocE7LHBLJJTrUU0tmh6HwaSIHW1aigQ",
+      "srcSize": 318133,
+      "dstSize": 154811,
+      "ratio": "48.7",
+      "saved": "51.3",
+      "sri": "sha384-Bpcnia0x9qeE7Vm8/7+py1IFiQCrUoIuPkNullA6j54wU7uR8KauCQP/esFL3bon",
       "mapGenerated": true
     }
   },

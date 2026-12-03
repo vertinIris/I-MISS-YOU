@@ -37,6 +37,7 @@
     var realtimeOk = false;
     var chatTableMissing = false;
     var lastSentAt = 0;
+    var channelSlowMs = 0;
     var sentIds = {};                 // 去重：已渲染过的消息 id（含系统去重 key）
     var pendingByTemp = {};            // tempId -> { content, name, user_id, time } 乐观消息待合并
     var participants = {};             // stableKey -> { t, name }（仅活跃连接：本端 + BC hello/心跳）
@@ -214,11 +215,11 @@
         var count = Object.keys(participants).length;
         if (count < 1) count = 1;
         if (cloudChatReady()) {
-            els.online.textContent = count + ' 人在线 · 星域公共频道';
+            els.online.textContent = '此刻在线 ' + count;
         } else if (chatTableMissing) {
-            els.online.textContent = '本地会话 · 聊天表待创建';
+            els.online.textContent = '本地会话 · 聊天表还没建好';
         } else {
-            els.online.textContent = '本地会话 · ' + count + ' 终端';
+            els.online.textContent = '这台浏览器 · ' + count + ' 个终端';
         }
     }
 
@@ -282,8 +283,11 @@
 
     /* ---------- 渲染 ---------- */
     function visibleSlice() {
-        if (messages.length <= visibleCount) return messages;
-        return messages.slice(messages.length - visibleCount);
+        var shown = messages.filter(function (m) {
+            return readHiddenLocal().indexOf(String(m.id)) < 0;
+        });
+        if (shown.length <= visibleCount) return shown;
+        return shown.slice(shown.length - visibleCount);
     }
 
     function renderMessages() {
@@ -308,15 +312,21 @@
                 else if (m.status === 'delivered') statusMark = '<span class="stf-chat-tick delivered" aria-label="已送达">✓</span>';
                 else if (m.status === 'local') statusMark = '<span class="stf-chat-tick local" aria-label="仅本地">•</span>';
             }
-            return '<div class="stf-chat-message' + (isSelf ? ' is-self' : '') + '" data-id="' + escapeHTML(m.id) + '" data-copy="' + escapeHTML(m.content) + '" title="点击复制全文">'
-                + '<span class="stf-chat-avatar" aria-hidden="true" style="background:' + color + '">' + escapeHTML(String(m.name).charAt(0)) + '</span>'
-                + '<div class="stf-chat-bubble">'
+            var staff = window.StarTorchAuth && StarTorchAuth.isForumStaff && StarTorchAuth.isForumStaff();
+            var canCloudHide = staff && m.id && String(m.id).indexOf('local_') !== 0 && String(m.id).indexOf('sys_') !== 0;
+            var acts = '<div class="stf-chat-acts">'
+                + '<button type="button" class="stf-chat-act" data-act="local-hide" data-id="' + escapeHTML(m.id) + '">本机不看</button>'
+                + (canCloudHide ? '<button type="button" class="stf-chat-act" data-act="cloud-hide" data-id="' + escapeHTML(m.id) + '">值班藏起</button>' : '')
+                + '</div>';
+            return '<div class="stf-chat-message' + (isSelf ? ' is-self' : '') + '" data-id="' + escapeHTML(m.id) + '" data-copy="' + escapeHTML(m.content) + '">'
+                + '<div class="stf-chat-slip" style="border-left-color:' + color + '">'
                 + '<div class="stf-chat-meta">'
-                + '<span class="stf-chat-name" style="color:' + color + '">' + escapeHTML(m.name) + '</span>'
+                + '<span class="stf-chat-name">' + escapeHTML(m.name) + '</span>'
                 + '<span class="stf-chat-time">' + escapeHTML(fmtTime(m.time)) + '</span>'
                 + statusMark
                 + '</div>'
                 + '<p class="stf-chat-text">' + escapeHTML(m.content) + '</p>'
+                + acts
                 + '</div>'
                 + '</div>';
         }).join('');
@@ -528,13 +538,20 @@
             return;
         }
         var now = Date.now();
-        if (now - lastSentAt < 1000) {
-            if (window.StarTorchForum && window.StarTorchForum.toast) window.StarTorchForum.toast('慢一点，让信号飞一会儿～');
+        var user = currentUser();
+        var member = !!(user && user.key);
+        var floor = member ? 2000 : 8000;
+        var wait = Math.max(floor, channelSlowMs || 0);
+        if (now - lastSentAt < wait) {
+            var sec = Math.ceil((wait - (now - lastSentAt)) / 1000);
+            if (window.StarTorchForum && window.StarTorchForum.toast) {
+                window.StarTorchForum.toast(member
+                    ? ('慢一点，再等 ' + sec + ' 秒')
+                    : ('访客发送更慢，再等 ' + sec + ' 秒。登录后会快一些'));
+            }
             return;
         }
         lastSentAt = now;
-
-        var user = currentUser();
         var name = getSenderName();
         var color = getSenderColor();
         var userKey = user ? user.key : null;
@@ -678,6 +695,44 @@
         if (bc) { try { bc.postMessage({ t: 'typing', name: getSenderName() }); } catch(_) {} }
     }
 
+    function hiddenLocalKey() { return 'stf_chat_hidden_local'; }
+    function readHiddenLocal() {
+        try {
+            var raw = JSON.parse(localStorage.getItem(hiddenLocalKey()) || '[]');
+            return Array.isArray(raw) ? raw : [];
+        } catch (_) { return []; }
+    }
+    function hideLocal(id) {
+        if (!id) return;
+        var list = readHiddenLocal();
+        if (list.indexOf(id) < 0) list.push(id);
+        try { localStorage.setItem(hiddenLocalKey(), JSON.stringify(list.slice(-200))); } catch (_) {}
+        messages = messages.filter(function (m) { return String(m.id) !== String(id); });
+        renderMessages();
+    }
+    function hideCloud(id) {
+        var c = cloud();
+        if (!c || !c.hideChat) {
+            if (window.StarTorchForum && window.StarTorchForum.toast) window.StarTorchForum.toast('云端还不能藏这条');
+            return;
+        }
+        c.hideChat(id, function (ok) {
+            if (!ok) {
+                if (window.StarTorchForum && window.StarTorchForum.toast) window.StarTorchForum.toast('没有藏起。需要值班权限，或表还没建好');
+                return;
+            }
+            messages = messages.filter(function (m) { return String(m.id) !== String(id); });
+            renderMessages();
+        });
+    }
+    function loadChannelPolicy() {
+        var c = cloud();
+        if (!c || !c.getChannelSlowMs) return;
+        c.getChannelSlowMs(function (ms) {
+            if (typeof ms === 'number' && isFinite(ms)) channelSlowMs = ms;
+        });
+    }
+
     function bindEvents() {
         if (els.form) {
             els.form.addEventListener('submit', function (e) {
@@ -704,12 +759,27 @@
         }
         if (els.list) {
             els.list.addEventListener('click', function (e) {
+                var act = e.target.closest('.stf-chat-act');
+                if (act && els.list.contains(act)) {
+                    e.preventDefault();
+                    var id = act.getAttribute('data-id');
+                    var kind = act.getAttribute('data-act');
+                    if (kind === 'local-hide') hideLocal(id);
+                    else if (kind === 'cloud-hide') hideCloud(id);
+                    return;
+                }
                 var msg = e.target.closest('.stf-chat-message');
                 if (!msg || !els.list.contains(msg)) return;
                 var text = msg.getAttribute('data-copy') || '';
                 if (text) copyChatText(text);
             });
         }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) return;
+            refreshPresence();
+            loadHistory({ silent: true });
+            loadChannelPolicy();
+        });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && els.card && els.card.classList.contains('is-chat-expanded')) {
                 setChatExpanded(false);
@@ -808,6 +878,7 @@
         if (!els.list) return;
 
         bindEvents();
+        loadChannelPolicy();
         setupBroadcast();
         touchSelfPresence();
         startPresenceHeartbeat();

@@ -288,8 +288,8 @@
                     </div>
 
                     <div class="stf-staff-bar" id="stf-staff-bar" hidden role="status">
-                        <span class="stf-staff-badge" id="stf-staff-role">管理员模式</span>
-                        <span class="stf-staff-hint">帖子/评论右下角可「隐藏」；写操作由云端 RLS 校验。</span>
+                        <span class="stf-staff-badge" id="stf-staff-role">值班 · 档案处</span>
+                        <span class="stf-staff-hint">帖子和评论右下角可以藏起。能不能写，由云端权限决定。</span>
                     </div>
 
                     <!-- 常驻 Quick Composer：抽屉造型（T6 把手）· 默认收起仅显示一行输入 -->
@@ -520,13 +520,14 @@
                         <div class="stf-chat-panel" id="stf-chat-panel" hidden>
                             <div class="stf-chat-card" id="stf-chat-card">
                                 <div class="stf-chat-header">
-                                    <span class="stf-chat-online" id="stf-chat-online">星域公共频道</span>
-                                    <span class="stf-aside-meta" id="stf-stat-online" hidden>0</span>
+                                    <span class="stf-chat-online" id="stf-chat-online">此刻在线</span>
+                                    <span class="stf-aside-meta" id="stf-stat-online" hidden></span>
                                     <div class="stf-chat-header-actions">
                                         <button type="button" class="stf-chat-expand" id="stf-chat-expand" aria-expanded="false" title="放大聊天面板">放大</button>
                                     </div>
                                 </div>
-                                <div class="stf-chat-messages" id="stf-chat-messages" role="log" aria-live="polite" aria-atomic="false" aria-label="聊天消息"></div>
+                                <p class="stf-chat-log-note">下面是频段记录。写过字的人，此刻不一定还在。</p>
+                                <div class="stf-chat-messages" id="stf-chat-messages" role="log" aria-live="polite" aria-atomic="false" aria-label="频段记录"></div>
                                 <div class="stf-chat-typing" id="stf-chat-typing" aria-live="polite" hidden></div>
                                 <form class="stf-chat-form" id="stf-chat-form">
                                     <input type="text" class="stf-chat-input" id="stf-chat-input" placeholder="瞬时信号，Enter 发送…" maxlength="200" autocomplete="off" aria-label="聊天消息">
@@ -536,6 +537,22 @@
                             </div>
                         </div>
                     </div>
+
+                    <section class="stf-aside-card stf-letters" id="stf-letters" aria-labelledby="stf-letters-title">
+                        <h3 id="stf-letters-title">私人信笺</h3>
+                        <p class="stf-letters-note">只在登录的两个人之间。没有通讯录，也不显示空的人数。</p>
+                        <p class="stf-letters-status" id="stf-letters-status" role="status">打开信笺柜…</p>
+                        <form id="stf-letters-form" hidden>
+                            <label>对方的显示名
+                                <input type="text" id="stf-letter-to" maxlength="40" autocomplete="nickname" required>
+                            </label>
+                            <label>信
+                                <textarea id="stf-letter-body" maxlength="2000" required rows="4"></textarea>
+                            </label>
+                            <button type="submit">寄出</button>
+                        </form>
+                        <ul class="stf-letters-list" id="stf-letters-list"></ul>
+                    </section>
                 </aside>
             </div>
         </div>
@@ -663,7 +680,7 @@
     <section class="forum-section" id="worldview">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">LORE</span>
+                <span class="section-label">卷宗</span>
                 <h2 class="section-title">世界观考据</h2>
                 <p class="section-desc">卷宗抽屉 · 只收宇宙规则与地理势力 · 角色履历归档案柜 · 同人长帖归布告栏 · 不与雪绒频道镜像</p>
             </div>
@@ -671,9 +688,8 @@
                 资料层级：<span class="lore-tier lore-tier-official">官方</span>
                 <span class="lore-tier lore-tier-fanon">同人共识</span>
                 <span class="lore-tier lore-tier-orig">项目原创</span>
-                · 结构总图与落位表见 <a href="../docs/WORLDVIEW.md">docs/WORLDVIEW.md §〇</a>
-                · 术语机读 <a href="../docs/worldview-glossary.json">worldview-glossary.json</a>
-                · 顶栏地址 = SnowRealm（与飞行雪绒频道同源）
+                · 落位表在 <a href="../docs/WORLDVIEW.md">总典目录</a>
+                · 术语表在 <a href="../docs/worldview-glossary.json">词条册</a>
             </p>
 
             <div class="lore-group reveal" aria-labelledby="lore-group-cosmos">
@@ -1315,7 +1331,7 @@
     <!-- Stage II: 15 个本地 JS 合并为 1 个 bundle（696KB→534KB ↓23.3%）+ SRI 完整性校验 -->
     <!-- forum-supabase.js 内含 waitForSDK 轮询，不依赖 CDN SDK 严格顺序；bundle 可安全先于 SDK 加载 -->
     <script defer src="../dist/bundle-forum.js?v=11.7.6"
-            integrity="sha384-xVfBoGHwxAehFYh/thssUVKil6YmQl+kCocE7LHBLJJTrUU0tmh6HwaSIHW1aigQ"
+            integrity="sha384-Bpcnia0x9qeE7Vm8/7+py1IFiQCrUoIuPkNullA6j54wU7uR8KauCQP/esFL3bon"
             crossorigin="anonymous"></script>
     <!-- 同步状态监测 / 主动同步按钮：独立加载，确保无论 bundle 是否执行都会挂载
          （forum-sync.js 自带幂等守卫，重复加载不会双初始化）。需在 StarTorchData 之后。 -->
@@ -1327,6 +1343,7 @@
     <script type="module" src="../js/web-vitals-collector.js"></script>
     <!-- donation.js 已合并入 bundle-forum.js（Stage II） -->
     <script src="js/forum-music.js" defer></script>
+    <script src="js/forum-letters.js" defer></script>
     <script src="../js/sw-register.js" defer></script>
 </body>
 </html>
