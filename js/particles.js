@@ -154,7 +154,10 @@
 
             if (window.addEventListener) {
                 window.addEventListener('resize', onResize, { passive: true });
-                document.addEventListener('mousemove', onMouseMove, { passive: true });
+                var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+                if (!coarsePointer) {
+                    document.addEventListener('mousemove', onMouseMove, { passive: true });
+                }
                 document.addEventListener('visibilitychange', onVisibilityChange);
             }
 

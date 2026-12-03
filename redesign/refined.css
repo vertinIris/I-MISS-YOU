@@ -5,32 +5,34 @@
    仅动画 transform/opacity；尊重 prefers-reduced-motion
    ============================================================ */
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens ----------
+   可见色一律先给 hex/rgba。不支持 oklch() 的浏览器若直接写 oklch，
+   整条声明失效（论坛首屏曾因此变成灰雾）。oklch 只在 @supports 里增强。 */
 :root {
   /* Paper / ink — 夜色纸感，非纯黑纯白 */
-  --paper:        oklch(15% 0.018 350deg);
-  --paper-2:      oklch(19% 0.022 350deg);
-  --paper-3:      oklch(24% 0.026 348deg);
-  --ink:          oklch(95% 0.008 350deg);
-  --ink-2:        oklch(80% 0.015 350deg);
-  --ink-3:        oklch(64% 0.020 350deg);
-  --rule:         oklch(70% 0.05 350deg / 0.16);
-  --rule-strong:  oklch(70% 0.05 350deg / 0.30);
+  --paper:        #120E16;
+  --paper-2:      #1B1522;
+  --paper-3:      #261C2E;
+  --ink:          #F7F3F7;
+  --ink-2:        #D9D2DE;
+  --ink-3:        #9C93A6;
+  --rule:         rgba(247, 243, 247, 0.14);
+  --rule-strong:  rgba(247, 243, 247, 0.28);
 
   /* Accent — 雪绒玫瑰（单一主色） */
-  --rose:         oklch(72% 0.13 350deg);
-  --rose-strong:  oklch(64% 0.15 348deg);
-  --rose-soft:    oklch(85% 0.07 350deg);
-  --rose-dim:     oklch(72% 0.13 350deg / 0.12);
+  --rose:         #F4729B;
+  --rose-strong:  #E05A86;
+  --rose-soft:    #F9AEC7;
+  --rose-dim:     rgba(244, 114, 155, 0.12);
 
   /* Secondary — 冷调冰蓝（克制点缀，非主品牌） */
-  --ice:          oklch(82% 0.05 230deg);
-  --ice-dim:      oklch(82% 0.05 230deg / 0.10);
+  --ice:          #A8D8FF;
+  --ice-dim:      rgba(168, 216, 255, 0.10);
 
   /* Surface — 液态玻璃仅用于必要表面 */
-  --surface:      oklch(95% 0.008 350deg / 0.05);
-  --surface-2:    oklch(95% 0.008 350deg / 0.08);
-  --surface-line: oklch(95% 0.008 350deg / 0.12);
+  --surface:      rgba(247, 243, 247, 0.05);
+  --surface-2:    rgba(247, 243, 247, 0.08);
+  --surface-line: rgba(247, 243, 247, 0.12);
   --blur:         blur(14px) saturate(115%);
 
   /* Radius — 克制圆角 */
@@ -64,6 +66,28 @@
   --measure: 68ch;
   --gutter:  clamp(1.25rem, 5vw, 4rem);
   --section-y: clamp(5rem, 12vw, 10rem);
+}
+
+@supports (color: oklch(50% 0.1 0)) {
+  :root {
+    --paper:        oklch(15% 0.018 350deg);
+    --paper-2:      oklch(19% 0.022 350deg);
+    --paper-3:      oklch(24% 0.026 348deg);
+    --ink:          oklch(95% 0.008 350deg);
+    --ink-2:        oklch(80% 0.015 350deg);
+    --ink-3:        oklch(64% 0.020 350deg);
+    --rule:         oklch(70% 0.05 350deg / 0.16);
+    --rule-strong:  oklch(70% 0.05 350deg / 0.30);
+    --rose:         oklch(72% 0.13 350deg);
+    --rose-strong:  oklch(64% 0.15 348deg);
+    --rose-soft:    oklch(85% 0.07 350deg);
+    --rose-dim:     oklch(72% 0.13 350deg / 0.12);
+    --ice:          oklch(82% 0.05 230deg);
+    --ice-dim:      oklch(82% 0.05 230deg / 0.10);
+    --surface:      oklch(95% 0.008 350deg / 0.05);
+    --surface-2:    oklch(95% 0.008 350deg / 0.08);
+    --surface-line: oklch(95% 0.008 350deg / 0.12);
+  }
 }
 
 /* ---------- Reset ---------- */

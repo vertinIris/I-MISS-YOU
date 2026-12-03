@@ -12,7 +12,8 @@
   display: none !important;
 }
 
-/* ---------- 2. 基础排版（令牌来自 refined.css） ---------- */
+/* ---------- 2. 基础排版（令牌来自 refined.css，hex 兜底 + oklch 增强） ---------- */
+html, body { overflow-x: clip; }
 body {
   background: var(--paper) !important;
   color: var(--ink-2) !important;
@@ -64,16 +65,29 @@ body::after {
   letter-spacing: 0.02em;
   border-radius: var(--r-pill);
   transition: transform var(--dur-fast) var(--ease-out),
-              background var(--dur-fast) var(--ease-out),
-              border-color var(--dur-fast) var(--ease-out);
+              opacity var(--dur-fast) var(--ease-out);
 }
 .btn-primary, .account-submit.btn-primary {
-  background: var(--rose) !important;
-  color: var(--paper) !important;
-  border: 1px solid var(--rose) !important;
+  background: var(--rose, #F4729B) !important;
+  color: #1A0F14 !important;
+  border: 1px solid var(--rose, #F4729B) !important;
   padding: 0.7em 1.4em;
 }
-.btn-primary:hover { background: var(--rose-strong) !important; transform: translateY(-1px); }
+.btn-primary:hover, .account-submit.btn-primary:hover {
+  background: var(--rose-soft, #F9AEC7) !important;
+  transform: translateY(-2px);
+}
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.btn-music:focus-visible,
+.account-submit:focus-visible,
+.music-btn:focus-visible,
+.track-item:focus-visible,
+.music-progress-bar:focus-visible,
+.music-volume input:focus-visible {
+  outline: 2px solid #A8D8FF;
+  outline-offset: 3px;
+}
 .btn-ghost, .community-guidelines-btn, .community-bookmarks-btn {
   background: transparent !important;
   color: var(--ink-2) !important;
@@ -96,14 +110,39 @@ body::after {
 .scroll-indicator, .sn-scroll-dial { display: none !important; }
 .hero .sig-freqbar {
   display: flex !important;
-  margin-top: 0.85rem;
-  opacity: 0.72;
+  gap: 3px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: auto;
+  height: 22px;
+  margin-top: 1.4rem;
+  opacity: 0.9;
 }
-.hero-freq { color: var(--ice); font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.15em; }
+.hero .sig-freqbar-tick {
+  width: 2px;
+  height: 8px;
+  background: #F9AEC7;
+  opacity: 1;
+}
+.hero .sig-freqbar-tick--major {
+  width: 2px;
+  height: 18px;
+  background: #F4729B;
+  opacity: 1;
+}
+.hero .sig-freqbar-rule {
+  flex: 1;
+  height: 1px;
+  max-width: none;
+  align-self: center;
+  background: rgba(247, 243, 247, 0.28);
+  opacity: 1;
+}
+.hero-freq { color: #A8D8FF; font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.08em; }
 
 /* ---------- 5. 导航（编辑式玻璃 · 下滚隐藏由 JS 驱动） ---------- */
 .nav-glass {
-  background: color-mix(in oklch, var(--paper) 72%, transparent) !important;
+  background: rgba(18, 14, 22, 0.86) !important;
   -webkit-backdrop-filter: blur(14px) saturate(120%);
   backdrop-filter: blur(14px) saturate(120%);
   border-bottom: 1px solid var(--rule) !important;
@@ -122,6 +161,11 @@ body::after {
   transform-origin: left; transition: transform var(--dur-base) var(--ease-out);
 }
 .nav-links a:hover::after, .nav-link:hover::after { transform: scaleX(1); }
+@supports (background: color-mix(in srgb, white 50%, transparent)) {
+  .nav-glass {
+    background: color-mix(in srgb, var(--paper, #120E16) 72%, transparent) !important;
+  }
+}
 .nav-link-admin { color: var(--ice) !important; }
 .nav-account-btn, .menu-btn { color: var(--ink) !important; }
 
@@ -171,7 +215,7 @@ body::after {
   font-style: normal;
   font-weight: 500;
   font-size: var(--fs-h3, clamp(1rem, 2vw, 1.2rem));
-  letter-spacing: 0.18em;
+  letter-spacing: 0.04em;
   color: var(--ink-2);
   margin-top: 0.75em;
 }
@@ -188,7 +232,7 @@ body::after {
 .section-label {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: none;
   color: var(--ink-3);
   display: block;
@@ -216,9 +260,10 @@ body::after {
 .profile-card .profile-body { margin-top: 0 !important; padding-top: 26px; }
 .profile-avatar-shell {
   width: 96px; height: 96px; border-radius: var(--r-md);
-  background: var(--surface); border: 1px solid var(--rule);
+  background: var(--surface); border: 1px solid rgba(247, 243, 247, 0.28);
   display: grid; place-items: center; padding: 8px;
   box-sizing: border-box;
+  box-shadow: none !important;
 }
 /* 基础样式里 .profile-avatar 是 100px 定宽圆 + 4px 粗边，
    比 shell 的 content box（96-16=80px）大 → 圆溢出方框右下角。
@@ -236,8 +281,9 @@ body::after {
 .tag {
   font-family: var(--font-mono); font-size: var(--fs-micro);
   padding: 0.3em 0.8em; border-radius: var(--r-pill);
-  border: 1px solid var(--rule-strong);
-  color: var(--ink-2); background: var(--surface);
+  border: 1px solid rgba(247, 243, 247, 0.14) !important;
+  color: var(--ink-2, #D9D2DE) !important;
+  background: transparent !important;
   transform: none !important;
 }
 .profile-stats { display: flex; gap: 2.5rem; margin-top: 1.6rem; }
@@ -264,22 +310,65 @@ body::after {
   width: 44px; height: 44px; border-radius: 50%;
   background: var(--surface); border: 1px solid var(--rule-strong) !important;
   color: var(--ink) !important; display: grid; place-items: center;
-  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
 .music-btn:hover { border-color: var(--rose) !important; transform: translateY(-1px); }
 .music-btn-play { background: var(--rose) !important; color: var(--paper) !important; border-color: var(--rose) !important; }
+.music-live {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3, #9C93A6);
+}
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+  color: var(--ink-3, #9C93A6);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+}
+.music-volume input {
+  width: min(9rem, 40vw);
+  accent-color: #F4729B;
+}
 .music-progress { display: flex; align-items: center; gap: 0.8rem; }
 .music-time { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-micro); }
-.music-progress-bar { flex: 1; height: 4px; border-radius: 999px; background: var(--rule-strong); overflow: hidden; }
-.music-progress-fill { height: 100%; background: var(--rose); width: 0; }
+.music-progress-bar {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.music-progress-bar::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(247, 243, 247, 0.28);
+}
+.music-progress-fill {
+  position: absolute;
+  left: 0; top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: #F4729B;
+  width: 0;
+}
 .music-playlist { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
 .playlist-header { display: flex; justify-content: space-between; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.1em; margin-bottom: 1rem; }
 .track-item {
   display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0.5rem;
   border-bottom: 1px solid var(--rule); cursor: pointer;
-  transition: padding-left var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.track-item:hover { padding-left: 1rem; background: var(--surface); }
+.track-item:hover { transform: translateX(4px); background: var(--surface); }
 .track-item.active { background: var(--rose-dim); }
 .track-number { font-family: var(--font-mono); color: var(--ink-3); font-size: var(--fs-small); }
 .track-title { font-family: var(--font-display); color: var(--ink); display: block; }
@@ -502,7 +591,7 @@ body::after {
 .account-tab-panel h3, .account-panel h3 { font-family: var(--font-display); color: var(--ink); }
 .account-panel-error { color: var(--rose); font-size: var(--fs-small); }
 .modal-overlay, .donate-modal, .bookmarks-panel, .public-collection-panel, #admin-panel, .admin-modal-overlay {
-  background: color-mix(in oklch, var(--paper) 88%, transparent) !important;
+  background: rgba(18, 14, 22, 0.92) !important;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--surface-line) !important;
   border-radius: var(--r-lg) !important;
@@ -713,7 +802,7 @@ body::after {
 .forum-entry-fab-icon {
   border-radius: 10px !important;
   border-color: var(--rule-strong) !important;
-  background: color-mix(in oklch, var(--rose) 18%, transparent) !important;
+  background: rgba(244, 114, 155, 0.18) !important;
   color: var(--rose) !important;
 }
 .forum-entry-fab-text {
@@ -749,6 +838,11 @@ body::after {
 
 /* ---------- 16. 尊重 reduced-motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .hero .sig-freqbar,
+  .hero .sig-freqbar * {
+    animation: none !important;
+    transition: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
@@ -761,6 +855,9 @@ body::after {
 }
 
 /* ---------- 17. 响应式 ---------- */
+@media (pointer: coarse) {
+  .magnetic { transform: none !important; }
+}
 @media (max-width: 880px) {
   /* 刊目对页合拢为单栏：中缝让位，右页接管上分隔线 */
   .diary-book { grid-template-columns: 1fr; }

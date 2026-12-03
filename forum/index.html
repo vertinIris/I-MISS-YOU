@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="../dist/css/forum.min.css?v=11.7.6-plaque">
       <!-- Edge/legacy Chromium 兼容层：必须在 min.css 之后，@supports 能力检测自动启用 -->
       <link rel="stylesheet" href="../css/edge-compat.css">
-      <!-- 重设计覆盖样式：左固定筛选栏 / 夜电台尾页 / 音乐播放器（在既有样式之后加载） -->
+      <!-- 重设计覆盖样式：左固定筛选栏 / 档案处尾页（在既有样式之后加载） -->
       <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-plaque">
       <!-- 档案柜视觉：forum-visual 需与 redesign 同破缓存 -->
     <!-- P0 UX: Notyf Toast 通知样式（自托管 vendor，SRI 保护） -->
@@ -998,62 +998,16 @@
     </main>
 
     <!-- ============ Footer: Ft1 Archive-Card + Dewey-Decimal-Code ============ -->
-    <!-- 音乐空间：移植主站夜电台播放器（大版本更新前的尾页元素） -->
-    <section class="section" id="music">
-        <div class="section-header reveal">
-            <span class="section-label">MUSIC</span>
-            <h2 class="section-title">飞行雪绒的音乐空间</h2>
-            <p class="section-desc">原创环境音 · 用旋律编织星炬学院的夜晚</p>
+    <!-- 收听桥：学院不设夜电台主舞台。空 src 播放器已撤，听曲子回主站。 -->
+    <section class="section stf-listen" id="stf-listen" aria-labelledby="stf-listen-title">
+        <div class="section-header">
+            <span class="section-label">收听</span>
+            <h2 class="section-title" id="stf-listen-title">曲子在主站夜电台</h2>
+            <p class="section-desc">这里是档案处，不放空的播放台。要听飞行雪绒今晚的合成曲，从下面这条回去。</p>
         </div>
-        <div class="music-module glass reveal">
-            <div class="music-player">
-                <div class="music-visualizer" id="music-visualizer">
-                    <canvas id="viz-canvas"></canvas>
-                </div>
-                <div class="tape-deck" id="tape-deck" aria-hidden="true">
-                    <div class="tape-reel tape-reel--l"></div>
-                    <div class="tape-reel tape-reel--r"></div>
-                </div>
-                <div class="music-player-info">
-                    <div class="music-now-playing">
-                        <div class="music-disc" id="music-disc">
-                            <svg viewBox="0 0 60 60" fill="none">
-                                <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="0.5" opacity="0.5"/>
-                                <circle cx="30" cy="30" r="20" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="12" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="4" fill="currentColor" opacity="0.6"/>
-                            </svg>
-                        </div>
-                        <div class="music-track-info">
-                            <p class="music-track-name" id="track-name">选择一首曲目</p>
-                            <p class="music-track-meta" id="track-meta">飞行雪绒 · 原创</p>
-                        </div>
-                    </div>
-                    <div class="music-controls">
-                        <button class="music-btn" id="prev-track" aria-label="上一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                        </button>
-                        <button class="music-btn music-btn-play" id="play-btn" aria-label="播放">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="play-icon"><path d="M8 5v14l11-7z"/></svg>
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="pause-icon"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-                        </button>
-                        <button class="music-btn" id="next-track" aria-label="下一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                        </button>
-                    </div>
-                    <div class="music-progress">
-                        <span class="music-time" id="current-time">0:00</span>
-                        <div class="music-progress-bar" id="progress-bar">
-                            <div class="music-progress-fill" id="progress-fill"></div>
-                        </div>
-                        <span class="music-time" id="total-time">3:00</span>
-                    </div>
-                </div>
-            </div>
-            <div class="music-disclaimer">
-                <p>环境音为站内原创氛围片段，仅供同好交流，非商业用途。</p>
-            </div>
-        </div>
+        <p class="stf-listen-bridge">
+            <a class="stf-listen-link" href="../index.html#music">去夜电台听</a>
+        </p>
     </section>
 
     <!-- 尾页：恢复为大版本更新前的夜电台样式（频谱 EQ · FREQ 90.72 MHz · ON AIR） -->
@@ -1104,7 +1058,7 @@
                     <li><a href="#stf-community">讨论区帖子流</a></li>
                     <li><a href="#characters-archive">角色档案库</a></li>
                     <li><a href="#worldview">世界观考据</a></li>
-                    <li><a href="#music">音乐空间</a></li>
+                    <li><a href="../index.html#music">去夜电台听</a></li>
                 </ul>
             </div>
             <div class="sn-footer__col sn-footer__col--links">

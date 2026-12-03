@@ -19,30 +19,30 @@
 @supports not ((color: oklch(0% 0 0)) and (background: color-mix(in srgb, #fff 10%, transparent))) {
   :root {
     /* —— 飞行雪绒（主站）hex/rgba 回退 —— */
-    --sn-paper: #130b11;
-    --sn-paper-2: #1b1016;
-    --sn-paper-3: #261622;
-    --sn-ink: #f7f2f4;
-    --sn-ink-2: #e5d8dd;
-    --sn-ink-3: #b9aab2;
-    --sn-rule: rgba(185, 170, 178, 0.35);
+    --sn-paper: #120E16;
+    --sn-paper-2: #1B1522;
+    --sn-paper-3: #261C2E;
+    --sn-ink: #F7F3F7;
+    --sn-ink-2: #D9D2DE;
+    --sn-ink-3: #9C93A6;
+    --sn-rule: rgba(247, 243, 247, 0.14);
 
-    --sn-accent: #e879a8;
-    --sn-accent-strong: #d4548c;
-    --sn-accent-soft: #f5c0d8;
-    --sn-mist: #f7eaf1;
-    --sn-ice: #b7d4f5;
+    --sn-accent: #F4729B;
+    --sn-accent-strong: #E05A86;
+    --sn-accent-soft: #F9AEC7;
+    --sn-mist: #F7F3F7;
+    --sn-ice: #A8D8FF;
 
-    --c-primary-dim: rgba(232, 121, 168, 0.14);
-    --bg-primary: #130b11;
-    --bg-secondary: #1b1016;
-    --bg-tertiary: #261622;
-    --bg-gradient-1: #130b11;
-    --bg-gradient-2: #180e16;
-    --bg-gradient-3: #0e0a12;
-    --text-primary: #f7f2f4;
-    --text-secondary: #e5d8dd;
-    --text-tertiary: #b9aab2;
+    --c-primary-dim: rgba(244, 114, 155, 0.14);
+    --bg-primary: #120E16;
+    --bg-secondary: #1B1522;
+    --bg-tertiary: #261C2E;
+    --bg-gradient-1: #120E16;
+    --bg-gradient-2: #1B1522;
+    --bg-gradient-3: #0E0A12;
+    --text-primary: #F7F3F7;
+    --text-secondary: #D9D2DE;
+    --text-tertiary: #9C93A6;
 
     --glass-bg: rgba(247, 242, 244, 0.075);
     --glass-bg-hover: rgba(247, 242, 244, 0.10);
@@ -58,12 +58,12 @@
     --nav-bg: rgba(19, 11, 17, 0.82);
 
     /* —— 星炬学院（论坛）hex/rgba 回退 —— */
-    --stf-paper: #0e1524;
-    --stf-paper-2: #162033;
-    --stf-paper-3: #1e2b44;
-    --stf-ink: #edf1fa;
-    --stf-ink-2: #c5d1e6;
-    --stf-ink-3: #94a3c0;
+    --stf-paper: #0E1420;
+    --stf-paper-2: #151D2D;
+    --stf-paper-3: #1C2740;
+    --stf-ink: #EEF2F8;
+    --stf-ink-2: #C7D2E4;
+    --stf-ink-3: #8998B2;
     --stf-text-muted: rgba(197, 209, 230, 0.68);
     --stf-surface-0: rgba(14, 21, 36, 0.96);
     --stf-surface-1: rgba(255, 255, 255, 0.085);
@@ -86,23 +86,22 @@
   }
 
   body {
-    color: #f7f2f4;
-    background-color: #130b11;
+    color: #D9D2DE;
+    background-color: #120E16;
     background-image:
-      radial-gradient(ellipse at 20% 0%, rgba(229, 132, 168, 0.12) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 50%, rgba(245, 181, 68, 0.06) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 100%, rgba(107, 138, 255, 0.05) 0%, transparent 50%),
-      linear-gradient(180deg, #130b11 0%, #180e16 50%, #0e0a12 100%);
+      radial-gradient(56% 44% at 82% 6%, rgba(244, 114, 155, 0.12), transparent 72%),
+      radial-gradient(44% 42% at 6% 94%, rgba(168, 216, 255, 0.10), transparent 72%),
+      linear-gradient(180deg, #120E16 0%, #1B1522 50%, #0E0A12 100%);
     background-attachment: fixed;
   }
 
   body.forum-page {
-    color: #eef3fb;
-    background-color: #0a101c;
+    color: #C7D2E4;
+    background-color: #0E1420;
     background-image:
       radial-gradient(ellipse 80% 60% at 50% 40%, transparent 40%, rgba(4, 6, 14, 0.55) 100%),
       radial-gradient(1000px 520px at 50% -8%, rgba(109, 143, 214, 0.10), transparent 60%),
-      linear-gradient(180deg, #0a101c 0%, #0c1220 45%, #080e18 100%);
+      linear-gradient(180deg, #0E1420 0%, #151D2D 45%, #0E1420 100%);
     background-attachment: fixed;
   }
 
