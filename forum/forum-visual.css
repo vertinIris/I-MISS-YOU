@@ -664,8 +664,8 @@ body.forum-page .btn-primary::after {
 
 /* —— 角色墙 orbit：标本柜感（更深透视 + 柜体材质，反「贴片卡片」） —— */
 html.archive-orbit-active .archive-orbit-stage {
-  perspective: 1480px;
-  perspective-origin: 50% 38%;
+  perspective: none;
+  perspective-origin: 50% 50%;
   border-radius: 6px;
   border: 1px solid rgba(168, 196, 240, 0.22);
   background:
@@ -678,13 +678,13 @@ html.archive-orbit-active .archive-orbit-stage {
 }
 
 html.archive-orbit-active .archive-orbit-ring {
-  transform-style: preserve-3d;
-  transform: rotateX(-18deg);
+  transform-style: flat;
+  transform: none;
 }
 
 html.archive-orbit-active .archive-orbit-ring.is-paused {
   filter: none;
-  transform: rotateX(-11deg);
+  transform: none;
 }
 
 html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card {
@@ -749,13 +749,13 @@ html.archive-orbit-active .archive-orbit-stage::after {
   z-index: 3;
 }
 html.archive-orbit-active #characters-archive .section-label {
-  letter-spacing: 0.35em;
+  letter-spacing: 0.06em;
 }
 html.archive-orbit-active .archive-orbit-ring {
-  transform: rotateX(-22deg);
+  transform: none;
 }
 html.archive-orbit-active .archive-orbit-ring.is-paused {
-  transform: rotateX(-14deg);
+  transform: none;
 }
 html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card {
   min-height: 158px;

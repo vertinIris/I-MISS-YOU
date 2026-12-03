@@ -2274,6 +2274,8 @@
 
     /* ============ 角色档案：倾斜 3D 竖环（billboard）/ 移动端横向 snap ============ */
     function initArchiveOrbit() {
+        /* 隔板柜是静物：不搬卡片、不开透视、不公转。函数名保留给门禁。 */
+        return;
         var grid = document.getElementById('archive-album-grid');
         var orbit = document.getElementById('archive-orbit');
         var ring = document.getElementById('archive-orbit-ring');

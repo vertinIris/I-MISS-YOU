@@ -42,7 +42,7 @@
       <!-- Edge/legacy Chromium 兼容层：必须在 min.css 之后，@supports 能力检测自动启用 -->
       <link rel="stylesheet" href="../css/edge-compat.css">
       <!-- 重设计覆盖样式：左固定筛选栏 / 档案处尾页（在既有样式之后加载） -->
-      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-plaque">
+      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-shelf">
       <!-- 档案柜视觉：forum-visual 需与 redesign 同破缓存 -->
     <!-- P0 UX: Notyf Toast 通知样式（自托管 vendor，SRI 保护） -->
     <link rel="stylesheet" href="../vendor/notyf/notyf.min.css"
@@ -510,7 +510,8 @@
                             </span>
                             <span class="stf-chat-entry-body">
                                 <b>公共频段</b>
-                                <span>瞬时信号 · 次要入口</span>
+                                <span class="stf-chat-entry-line">瞬时信号</span>
+                                <span class="stf-chat-entry-line">次要入口</span>
                             </span>
                             <span class="stf-chat-entry-status" role="status" aria-live="polite">
                                 <span class="stf-chat-dot" id="stf-chat-dot"></span>
@@ -562,23 +563,15 @@
     <section class="forum-section" id="characters-archive">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">ARCHIVE</span>
                 <h2 class="section-title">星炬学院档案库</h2>
                 <p class="section-desc">标本柜式查阅 · 官方 / 同人共识 / 本站原创分层 · 宇宙规则请回「世界观」· 夜电台叙事在飞行雪绒</p>
                 <!-- 设定：走廊里三十七人擦肩无人转头；连点满 37 触发彩蛋，勿作导航 -->
                 <button type="button" class="stf-corridor-mark" id="stf-corridor-mark" title="走廊回声" aria-label="走廊计数彩蛋">走廊 · 三十七</button>
             </div>
 
-            <div class="archive-album">
-                <div class="archive-album-shelf" aria-hidden="true"></div>
-
-                <div class="archive-orbit" id="archive-orbit" aria-label="角色卡片环">
-                    <div class="archive-orbit-stage" id="archive-orbit-stage">
-                        <div class="archive-orbit-ring" id="archive-orbit-ring"></div>
-                    </div>
-                </div>
-
-                <div class="archive-album-grid" id="archive-album-grid">
+            <div class="archive-cabinet" id="archive-cabinet" aria-label="档案隔板">
+                <div class="archive-lamp" aria-hidden="true"></div>
+                <div class="archive-shelf archive-shelf--four" id="archive-album-grid">
 
                     <!-- 爱弥斯：栅格内强调（span 宽列），不破坏响应式 -->
                     <div class="archive-float archive-float--featured">
@@ -632,7 +625,8 @@
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
-
+                </div>
+                <div class="archive-shelf archive-shelf--three">
                     <div class="archive-float">
                         <a class="character-archive-card" href="../characters/linne/index.html" style="--char: var(--linne-purple);" data-cat="STF-05">
                             <span class="character-archive-cat" aria-hidden="true">STF-05</span>
@@ -671,8 +665,8 @@
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
-
                 </div>
+                <p class="archive-cabinet-foot">档案柜</p>
             </div>
         </div>
     </section>
@@ -680,7 +674,6 @@
     <section class="forum-section" id="worldview">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">卷宗</span>
                 <h2 class="section-title">世界观考据</h2>
                 <p class="section-desc">卷宗抽屉 · 只收宇宙规则与地理势力 · 角色履历归档案柜 · 同人长帖归布告栏 · 不与雪绒频道镜像</p>
             </div>
@@ -1331,7 +1324,7 @@
     <!-- Stage II: 15 个本地 JS 合并为 1 个 bundle（696KB→534KB ↓23.3%）+ SRI 完整性校验 -->
     <!-- forum-supabase.js 内含 waitForSDK 轮询，不依赖 CDN SDK 严格顺序；bundle 可安全先于 SDK 加载 -->
     <script defer src="../dist/bundle-forum.js?v=11.7.6"
-            integrity="sha384-Bpcnia0x9qeE7Vm8/7+py1IFiQCrUoIuPkNullA6j54wU7uR8KauCQP/esFL3bon"
+            integrity="sha384-zxCLnJZa0y8Lw6pe52Vxb+a/+t9ev0mlIyw1KSn/mypcoLgjC0X18nkoGutYqfO0"
             crossorigin="anonymous"></script>
     <!-- 同步状态监测 / 主动同步按钮：独立加载，确保无论 bundle 是否执行都会挂载
          （forum-sync.js 自带幂等守卫，重复加载不会双初始化）。需在 StarTorchData 之后。 -->

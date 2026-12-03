@@ -3122,7 +3122,7 @@
             '<h3 class="today-pick-title">' + escapeHTML(pick.title) + '</h3>' +
             '<div class="today-pick-meta">' + escapeHTML(pick.name) + ' · ' + pick.timeStr + '</div>' +
             '<p class="today-pick-excerpt">' + escapeHTML(excerpt) + '</p>' +
-            '<button type="button" class="today-pick-link" data-pick-id="' + pick.id + '">查看作品 →</button>'
+            '<button type="button" class="today-pick-link" data-pick-id="' + pick.id + '">打开这封来信</button>'
         );
         el.hidden = false;
         var linkBtn = body.querySelector('.today-pick-link');

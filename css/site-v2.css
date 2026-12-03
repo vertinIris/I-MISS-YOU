@@ -875,16 +875,15 @@ body::after {
   border-radius: 2px !important;
   box-shadow: none !important;
 }
-.sn-envelope.sig-envelope-top::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 12px;
-  pointer-events: none;
-  background:
-    linear-gradient(135deg, transparent 50%, #120E16 50%) left top / 12px 12px repeat-x;
+.sig-envelope-top,
+.sn-envelope,
+.sn-envelope__flap,
+#community .community-card,
+#community .sn-letter-card {
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 .sn-envelope__flap {
   height: 12px !important;

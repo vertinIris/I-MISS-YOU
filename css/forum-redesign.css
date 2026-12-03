@@ -830,7 +830,7 @@ body.forum-page .donate-fab { opacity: 1 !important; }
 }
 
 html.archive-orbit-active .archive-orbit-stage {
-  perspective: 1480px !important;
+  perspective: none !important;
   perspective-origin: 50% 38% !important;
   border-radius: 6px !important;
   border: 1px solid rgba(168, 196, 240, 0.22) !important;
@@ -839,7 +839,7 @@ html.archive-orbit-active .archive-orbit-stage {
   overflow: hidden !important;
 }
 html.archive-orbit-active .archive-orbit-ring {
-  transform: rotateX(-22deg) !important;
+  transform: none !important;
   transform-style: preserve-3d !important;
 }
 html.archive-orbit-active .archive-orbit-stage::after {
@@ -921,7 +921,7 @@ html.archive-orbit-active .character-archive-alias {
   opacity: 0.95 !important;
 }
 html.archive-orbit-active .archive-orbit-stage::after {
-  content: "CABINET · 标本格 · 悬停停转" !important;
+  content: none !important;
   letter-spacing: 0.2em !important;
   color: rgba(210, 190, 150, 0.45) !important;
 }
@@ -1010,11 +1010,11 @@ body.forum-page {
   border: 1px solid rgba(238, 242, 248, 0.12) !important;
   border-radius: 6px !important;
   box-shadow: none !important;
-  transform: perspective(900px) rotateX(4deg);
+  transform: none;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .archive-album-grid .character-archive-card:hover {
-  transform: perspective(900px) rotateX(0deg) translateY(-3px);
+  transform: none;
   border-color: #E8C56A !important;
 }
 .archive-album-grid .character-archive-cat {
@@ -1109,7 +1109,7 @@ html.archive-cabinet .archive-float.is-cabinet-item {
   filter: none !important;
 }
 html.archive-cabinet .archive-float.is-cabinet-item:nth-child(n + 5) {
-  transform: translateY(-6px) scale(0.96) !important;
+  transform: none !important;
 }
 html.archive-cabinet .character-archive-card {
   min-height: 148px;
@@ -1244,3 +1244,136 @@ button[data-action="submit-post"] {
 .stf-letters-list { list-style: none; margin: 10px 0 0; padding: 0; }
 .stf-letter-who { margin: 0; color: #E8C56A; font-size: 0.75rem; }
 .stf-letter-body { margin: 2px 0 10px; color: #EEF2F8; }
+
+/* ---------- 方向 A：走廊隔板，七牌等大，默认静止 ---------- */
+.archive-cabinet {
+  position: relative;
+  border: 1px solid rgba(90, 74, 48, 0.85);
+  border-radius: 2px;
+  background: #12161f;
+  padding: 22px 14px 12px;
+  overflow: hidden;
+}
+.archive-lamp {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  width: 38%;
+  height: 42%;
+  background: radial-gradient(ellipse at 18% 0%, rgba(232, 197, 106, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.archive-shelf {
+  display: grid;
+  gap: 12px;
+  position: relative;
+  padding: 12px 8px 16px;
+  margin: 0 0 8px;
+  border-bottom: 7px solid #3a3228;
+}
+.archive-shelf--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.archive-shelf--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 75%;
+  margin-inline: auto;
+}
+.archive-cabinet .archive-float {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.archive-cabinet .character-archive-card {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 148px;
+  height: 100%;
+  padding: 12px 12px 14px !important;
+  background: #1a1714 !important;
+  border: 1px solid rgba(247, 243, 247, 0.16) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  color: #F7F3F7;
+}
+.archive-cabinet .character-archive-card:hover,
+.archive-cabinet .character-archive-card:focus-visible {
+  border-color: rgba(232, 197, 106, 0.7) !important;
+  transform: translateY(-2px) !important;
+}
+.archive-cabinet .character-archive-cat {
+  font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.06em !important;
+  color: #E8C56A !important;
+}
+.archive-cabinet .character-archive-name {
+  font-family: "Noto Serif SC", "Songti SC", serif !important;
+  font-size: 1.2rem !important;
+  letter-spacing: 0.02em !important;
+  color: #F7F3F7 !important;
+}
+.archive-cabinet .character-archive-alias {
+  color: #C7D2E4 !important;
+  font-size: 0.82rem !important;
+}
+.archive-cabinet .character-archive-line { display: none !important; }
+.archive-cabinet .character-archive-cta { color: #A8C4F0 !important; }
+.archive-cabinet-foot {
+  margin: 8px 0 0;
+  text-align: center;
+  color: #8998B2;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+#worldview .section-header,
+#worldview .section-title,
+#worldview .lore-priority-note { text-align: left; }
+#worldview .lore-card--dossier { border-left: 0 !important; }
+#worldview .lore-spine {
+  width: 3.1rem;
+  background: #2c261c !important;
+  color: #F7F3F7 !important;
+  border-right: 0;
+  letter-spacing: 0.08em !important;
+}
+#stf-quick-composer,
+.stf-composer {
+  background: #15130f !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+#stf-quick-composer .btn-primary,
+.stf-composer .btn-primary,
+button.stf-submit,
+.stf-composer__submit {
+  background: #6D8FD6 !important;
+  background-image: none !important;
+  color: #0E1420 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.stf-chat-entry-line { display: block; }
+.stf-chat-dot { box-shadow: none !important; }
+@media (max-width: 768px) {
+  .archive-shelf--four,
+  .archive-shelf--three {
+    grid-template-columns: 1fr 1fr;
+    width: auto;
+    margin-inline: 0;
+  }
+}
+@media (max-width: 480px) {
+  .archive-shelf--four,
+  .archive-shelf--three { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-cabinet .character-archive-card,
+  .archive-cabinet .character-archive-card:hover { transform: none !important; }
+}
