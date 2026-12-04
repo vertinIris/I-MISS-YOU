@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-04T12:04:34.175Z",
+  "generatedAt": "2026-12-04T12:17:05.783Z",
   "stage": "phase-2",
   "bundles": {
     "main": {
       "name": "bundle-main.js",
-      "srcSize": 511886,
-      "dstSize": 242454,
-      "ratio": "47.4",
-      "saved": "52.6",
-      "sri": "sha384-mHbtssz7/dY40epDJzX7+DnxV+o3FloXHbfTKw5ZeUf5fIcvzEY+SU4c+z1zwFlp",
+      "srcSize": 535077,
+      "dstSize": 253062,
+      "ratio": "47.3",
+      "saved": "52.7",
+      "sri": "sha384-BHGKpBVCpArgrOgCr8eJCGLvFdIe+IXO5ik0wl3A0stJkXToDYiRkOZ3jxvqeko6",
       "mapGenerated": true
     },
     "forum": {

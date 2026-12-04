@@ -569,8 +569,8 @@
             <!-- Track List -->
             <div class="music-playlist" id="playlist">
                 <div class="playlist-header">
-                    <span>曲目列表</span>
-                    <span class="playlist-badge">原创 · 非商业</span>
+                    <span>调频 9072</span>
+                    <span class="playlist-badge">站点原创</span>
                 </div>
                 <div class="track-item active album-card-jcorner" data-track="0" role="button" tabindex="0">
                     <span class="track-number">01</span>
@@ -611,6 +611,14 @@
                         <span class="track-desc">深夜广播 · 凌晨一点信号最清晰</span>
                     </div>
                     <span class="track-duration">8:00</span>
+                </div>
+                <div id="playlist-guest" class="playlist-group">
+                    <div class="playlist-header">
+                        <span>来稿作品</span>
+                        <span class="playlist-badge">作者署名</span>
+                    </div>
+                    <p class="guest-empty" id="guest-empty">还没有来稿。</p>
+                    <p class="guest-migrate" id="guest-migrate" hidden>来稿列表还没建好。需要先在 Supabase 执行 migration-032。</p>
                 </div>
             </div>
 
@@ -1835,7 +1843,7 @@
     <div id="secret-portal-root"></div>
     <!-- Stage II: 18 个本地 JS 合并为 1 个 bundle（477KB→222KB ↓53.4%）+ SRI 完整性校验 -->
     <script defer src="dist/bundle-main.js"
-            integrity="sha384-mHbtssz7/dY40epDJzX7+DnxV+o3FloXHbfTKw5ZeUf5fIcvzEY+SU4c+z1zwFlp"
+            integrity="sha384-BHGKpBVCpArgrOgCr8eJCGLvFdIe+IXO5ik0wl3A0stJkXToDYiRkOZ3jxvqeko6"
             crossorigin="anonymous"></script>
     <!-- v10.1: web-vitals RUM 采集 — 匿名采集 LCP/INP/CLS/TTFB/FCP，写入 Supabase performance_metrics -->
     <script type="module" src="js/web-vitals-collector.js"></script>

@@ -393,6 +393,17 @@ body::after {
 .track-desc { color: var(--ink-3); font-size: var(--fs-small); }
 .track-duration { margin-left: auto; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-small); }
 .music-disclaimer { color: var(--ink-3); font-size: var(--fs-small); line-height: 1.7; max-width: 60ch; }
+.playlist-group { margin-top: 1.2rem; }
+.guest-empty, .guest-migrate { margin: 0.2rem 0 0; color: #9C93A6; font-size: 0.92rem; }
+.guest-remove {
+  margin-left: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: #A8D8FF;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
 
 /* ---------- 10. 时间线 / 日志 / 投稿卡片（频道日志，非论坛 feed） ---------- */
 #timeline .timeline-container {

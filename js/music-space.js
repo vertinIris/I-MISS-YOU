@@ -8,6 +8,7 @@
    masterGain 是听众音量（默认 0.15，记在 fxre_music_prefs）。
    切歌 / 暂停 / 拖进度会作废上一代调度（generation + clearTimeout），
    避免旧曲子的 setTimeout 在新曲子里继续发声。
+   来稿音文件不走合成器，改用 HTMLAudioElement，切过去会先停掉另一路。
    ======================================== */
 (function() {
     'use strict';
@@ -42,7 +43,6 @@
 
         var prevBtn = root.querySelector('#prev-track');
         var nextBtn = root.querySelector('#next-track');
-        var trackItems = root.querySelectorAll('#playlist .track-item');
         var trackName = root.querySelector('#track-name');
         var trackMeta = root.querySelector('#track-meta');
         var totalTime = root.querySelector('#total-time');
@@ -70,7 +70,11 @@
             playStartTime: 0,
             elapsed: 0,
             volume: 0.15,
-            tracks: TRACKS
+            tracks: TRACKS,
+            guests: [],
+            cursor: 0,
+            media: null,
+            guestResolved: false
         };
 
         function readPrefs() {
@@ -83,11 +87,31 @@
         }
         function writePrefs(partial) {
             var prev = readPrefs();
-            var next = {
-                track: partial.track != null ? partial.track : (typeof prev.track === 'number' ? prev.track : player.currentTrack),
-                volume: partial.volume != null ? partial.volume : (typeof prev.volume === 'number' ? prev.volume : player.volume)
-            };
-            safeSetItem(PREFS_KEY, JSON.stringify(next));
+            partial = partial || {};
+            var item = currentItem();
+            var kind = partial.kind;
+            if (kind == null) {
+                if (!player.guestResolved && prev.kind === 'file') kind = 'file';
+                else kind = item ? item.kind : (prev.kind || 'synth');
+            }
+            var fileId = partial.fileId;
+            if (fileId == null) {
+                if (kind === 'file' && item && item.kind === 'file') fileId = item.id;
+                else if (kind === 'file') fileId = prev.fileId || '';
+                else fileId = '';
+            }
+            var track = partial.track;
+            if (track == null) {
+                if (item && item.kind === 'synth') track = item.officialIndex;
+                else if (typeof prev.track === 'number') track = prev.track;
+                else track = player.currentTrack;
+            }
+            safeSetItem(PREFS_KEY, JSON.stringify({
+                track: track,
+                volume: partial.volume != null ? partial.volume : player.volume,
+                kind: kind,
+                fileId: fileId || ''
+            }));
         }
         var prefs = readPrefs();
         if (typeof prefs.volume === 'number' && isFinite(prefs.volume)) {
@@ -95,6 +119,7 @@
         }
         if (typeof prefs.track === 'number' && prefs.track >= 0 && prefs.track < player.tracks.length) {
             player.currentTrack = prefs.track;
+            player.cursor = prefs.track;
         }
 
         function formatTime(sec) {
@@ -103,17 +128,71 @@
             return m + ':' + (s < 10 ? '0' + s : s);
         }
 
-        function updateTrackInfo() {
-            var track = player.tracks[player.currentTrack];
-            if (trackName) trackName.textContent = track.name;
-            if (trackMeta) trackMeta.textContent = '飞行雪绒 · ' + track.meta;
-            if (totalTime) totalTime.textContent = formatTime(track.duration);
-            for (var i = 0; i < trackItems.length; i++) {
-                var on = parseInt(trackItems[i].getAttribute('data-track'), 10) === player.currentTrack;
-                trackItems[i].classList.toggle('active', on);
-                trackItems[i].setAttribute('aria-current', on ? 'true' : 'false');
+        function fullQueue() {
+            var q = [];
+            var i;
+            for (i = 0; i < player.tracks.length; i++) {
+                var t = player.tracks[i];
+                q.push({
+                    kind: 'synth',
+                    key: 'synth-' + i,
+                    officialIndex: i,
+                    name: t.name,
+                    meta: '飞行雪绒 · ' + t.meta,
+                    author: '飞行雪绒',
+                    duration: t.duration,
+                    synth: t
+                });
             }
-            writePrefs({ track: player.currentTrack });
+            for (i = 0; i < player.guests.length; i++) {
+                var row = player.guests[i];
+                if (!row || !row.url) continue;
+                q.push({
+                    kind: 'file',
+                    key: 'file-' + row.id,
+                    id: String(row.id),
+                    name: row.title || '未命名来稿',
+                    meta: (row.author || '听众') + (row.extLabel ? ' · ' + row.extLabel : ''),
+                    author: row.author || '听众',
+                    duration: row.duration || 0,
+                    url: row.url,
+                    mime: row.mime || '',
+                    path: row.path || ''
+                });
+            }
+            return q;
+        }
+
+        function currentItem() {
+            var q = fullQueue();
+            if (!q.length) return null;
+            if (player.cursor < 0 || player.cursor >= q.length) player.cursor = 0;
+            var item = q[player.cursor];
+            if (item.kind === 'synth') player.currentTrack = item.officialIndex;
+            return item;
+        }
+
+        function itemKey(node) {
+            if (!node) return '';
+            if (node.getAttribute('data-key')) return node.getAttribute('data-key');
+            var track = node.getAttribute('data-track');
+            if (track != null && track !== '') return 'synth-' + track;
+            return '';
+        }
+
+        function updateTrackInfo() {
+            var item = currentItem();
+            if (!item) return;
+            if (trackName) trackName.textContent = item.name;
+            if (trackMeta) trackMeta.textContent = item.meta;
+            if (totalTime) totalTime.textContent = item.duration ? formatTime(item.duration) : '--:--';
+            var nodes = root.querySelectorAll('#playlist .track-item, .music-playlist .track-item');
+            for (var i = 0; i < nodes.length; i++) {
+                var on = itemKey(nodes[i]) === item.key;
+                nodes[i].classList.toggle('active', on);
+                nodes[i].setAttribute('aria-current', on ? 'true' : 'false');
+            }
+            writePrefs({});
         }
 
         function paintProgress(elapsed, duration) {
@@ -139,11 +218,11 @@
             if (disc) disc.classList.toggle('playing', playing);
             var tapeDeck = root.querySelector('.tape-deck');
             if (tapeDeck) tapeDeck.classList.toggle('playing', playing);
-            var track = player.tracks[player.currentTrack];
-            if (live) {
+            var item = currentItem();
+            if (live && item) {
                 var lead = playing ? '正在播出' : (state === 'paused' ? '已暂停' : '未播出');
                 if (playing && player.volume <= 0.001) lead += ' · 音量是 0';
-                live.textContent = lead + ' · ' + track.name;
+                live.textContent = lead + ' · ' + item.name;
             }
         }
 
@@ -180,6 +259,7 @@
                 gain.setValueAtTime(gain.value, now);
                 gain.linearRampToValueAtTime(player.volume, now + 0.08);
             }
+            if (player.media) player.media.volume = player.volume;
             writePrefs({ volume: player.volume });
             if (player.isPlaying) setPlayChrome('playing');
         }
@@ -427,17 +507,90 @@
             var gen = player.generation;
             if (player.progressTimer) clearTimeout(player.progressTimer);
             function tick() {
-                if (gen !== player.generation || !player.isPlaying || !player.audioCtx) return;
-                var track = player.tracks[player.currentTrack];
+                var item = currentItem();
+                if (gen !== player.generation || !player.isPlaying || !item || item.kind !== 'synth' || !player.audioCtx) return;
                 var elapsed = player.audioCtx.currentTime - player.playStartTime;
-                if (elapsed >= track.duration) { nextTrack(); return; }
-                paintProgress(elapsed, track.duration);
+                if (elapsed >= item.duration) { nextTrack(); return; }
+                paintProgress(elapsed, item.duration);
                 player.progressTimer = setTimeout(tick, 500);
             }
             tick();
         }
 
-        function playTrack() {
+        function silenceFile() {
+            if (!player.media) return;
+            try {
+                player.media.pause();
+                player.media.removeAttribute('src');
+                player.media.load();
+            } catch (_) {}
+        }
+
+        function ensureMedia() {
+            if (player.media) return player.media;
+            var audio = document.createElement('audio');
+            audio.preload = 'metadata';
+            audio.addEventListener('timeupdate', function() {
+                var item = currentItem();
+                if (!player.isPlaying || !item || item.kind !== 'file') return;
+                var dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (item.duration || 0);
+                if (dur && totalTime) totalTime.textContent = formatTime(dur);
+                paintProgress(audio.currentTime || 0, dur);
+            });
+            audio.addEventListener('ended', function() {
+                var item = currentItem();
+                if (player.isPlaying && item && item.kind === 'file') nextTrack();
+            });
+            audio.addEventListener('error', function() {
+                if (!player.isPlaying) return;
+                var item = currentItem();
+                if (live) {
+                    var ogg = item && item.mime && item.mime.indexOf('ogg') >= 0;
+                    live.textContent = ogg ? '这台浏览器播不了 Ogg，请换 mp3 或 m4a' : '这段声音播不出来';
+                }
+                player.isPlaying = false;
+                setPlayChrome('paused');
+            });
+            player.media = audio;
+            return audio;
+        }
+
+        function playFile(item) {
+            haltSound();
+            var probe = document.createElement('audio');
+            if (item.mime && item.mime.indexOf('ogg') >= 0 && probe.canPlayType && !probe.canPlayType('audio/ogg')) {
+                player.isPlaying = false;
+                setPlayChrome('paused');
+                if (live) live.textContent = '这台浏览器播不了 Ogg，请换 mp3 或 m4a · ' + item.name;
+                return;
+            }
+            var audio = ensureMedia();
+            audio.volume = player.volume;
+            if (audio.src !== item.url) audio.src = item.url;
+            var startAt = player.elapsed || 0;
+            var begin = function() {
+                if (startAt > 0.05 && isFinite(audio.duration)) {
+                    audio.currentTime = Math.min(startAt, Math.max(0, audio.duration - 0.05));
+                }
+            };
+            if (audio.readyState >= 1) begin();
+            else audio.addEventListener('loadedmetadata', begin, { once: true });
+            var pending = audio.play();
+            player.isPlaying = true;
+            setPlayChrome('playing');
+            if (pending && typeof pending.then === 'function') {
+                pending.then(null, function() {
+                    player.isPlaying = false;
+                    setPlayChrome('paused');
+                    if (live) live.textContent = '这段声音播不出来 · ' + item.name;
+                });
+            }
+        }
+
+        function playSynth() {
+            silenceFile();
+            var item = currentItem();
+            if (!item || item.kind !== 'synth') return;
             if (!ensureContext()) {
                 if (live) live.textContent = '这台浏览器播不了声音';
                 setPlayChrome('idle');
@@ -449,7 +602,7 @@
                 if (pending && typeof pending.then === 'function') {
                     pending.then(function() {
                         if (player.isPlaying && ctx.state !== 'running' && live) {
-                            live.textContent = '声音没有开起来 · ' + player.tracks[player.currentTrack].name;
+                            live.textContent = '声音没有开起来 · ' + item.name;
                         }
                     }, function() {
                         if (live) live.textContent = '声音没有开起来';
@@ -459,20 +612,35 @@
             haltSound();
             player.isPlaying = true;
             player.playStartTime = ctx.currentTime - player.elapsed;
-            scheduleNotes(player.tracks[player.currentTrack]);
+            scheduleNotes(item.synth);
             setPlayChrome('playing');
             startVisualizer();
             scheduleProgress();
         }
 
+        function playTrack() {
+            var item = currentItem();
+            if (!item) return;
+            if (item.kind === 'file') playFile(item);
+            else playSynth();
+        }
+
         function pauseTrack() {
+            var item = currentItem();
+            if (item && item.kind === 'file' && player.media && player.isPlaying) {
+                player.elapsed = player.media.currentTime || 0;
+                player.media.pause();
+                player.isPlaying = false;
+                setPlayChrome('paused');
+                paintProgress(player.elapsed, item.duration || player.media.duration || 0);
+                return;
+            }
             if (player.audioCtx && player.isPlaying) {
                 player.elapsed = Math.max(0, player.audioCtx.currentTime - player.playStartTime);
             }
             haltSound();
             setPlayChrome('paused');
-            var track = player.tracks[player.currentTrack];
-            paintProgress(player.elapsed, track.duration);
+            if (item) paintProgress(player.elapsed, item.duration || 0);
         }
 
         function skipVisual() {
@@ -482,42 +650,60 @@
             setTimeout(function() { module.classList.remove('sig-tape-skip'); }, 300);
         }
 
-        function goTo(index, keepElapsed) {
+        function goToCursor(index) {
             if (player.advancing) return;
+            var q = fullQueue();
+            if (!q.length) return;
             player.advancing = true;
             skipVisual();
-            var wasPlaying = player.isPlaying;
-            if (wasPlaying) pauseTrack();
+            if (player.isPlaying) pauseTrack();
             else haltSound();
-            if (!keepElapsed) player.elapsed = 0;
-            var len = player.tracks.length;
-            player.currentTrack = ((index % len) + len) % len;
+            silenceFile();
+            player.elapsed = 0;
+            var len = q.length;
+            player.cursor = ((index % len) + len) % len;
             updateTrackInfo();
-            paintProgress(player.elapsed, player.tracks[player.currentTrack].duration);
+            var item = currentItem();
+            paintProgress(0, item && item.duration ? item.duration : 0);
             playTrack();
             player.advancing = false;
         }
 
-        function nextTrack() { goTo(player.currentTrack + 1, false); }
-        function prevTrack() { goTo(player.currentTrack - 1, false); }
+        function indexOfKey(key) {
+            var q = fullQueue();
+            for (var i = 0; i < q.length; i++) if (q[i].key === key) return i;
+            return -1;
+        }
+
+        function nextTrack() { goToCursor(player.cursor + 1); }
+        function prevTrack() { goToCursor(player.cursor - 1); }
 
         function seekTo(elapsedSec) {
-            var track = player.tracks[player.currentTrack];
-            player.elapsed = Math.max(0, Math.min(track.duration, elapsedSec));
-            if (player.elapsed >= track.duration - 0.05) {
+            var item = currentItem();
+            if (!item) return;
+            var dur = item.duration || 0;
+            if (item.kind === 'file' && player.media && isFinite(player.media.duration) && player.media.duration > 0) {
+                dur = player.media.duration;
+            }
+            if (!dur) return;
+            player.elapsed = Math.max(0, Math.min(dur, elapsedSec));
+            if (player.elapsed >= dur - 0.05) {
                 nextTrack();
                 return;
             }
-            paintProgress(player.elapsed, track.duration);
-            if (player.isPlaying) {
-                haltSound();
-                player.isPlaying = true;
-                if (player.audioCtx) player.playStartTime = player.audioCtx.currentTime - player.elapsed;
-                scheduleNotes(track);
-                setPlayChrome('playing');
-                startVisualizer();
-                scheduleProgress();
+            paintProgress(player.elapsed, dur);
+            if (!player.isPlaying) return;
+            if (item.kind === 'file' && player.media) {
+                try { player.media.currentTime = player.elapsed; } catch (_) {}
+                return;
             }
+            haltSound();
+            player.isPlaying = true;
+            if (player.audioCtx) player.playStartTime = player.audioCtx.currentTime - player.elapsed;
+            scheduleNotes(item.synth);
+            setPlayChrome('playing');
+            startVisualizer();
+            scheduleProgress();
         }
 
         playBtn.addEventListener('click', function() {
@@ -527,34 +713,212 @@
         if (nextBtn) nextBtn.addEventListener('click', nextTrack);
         if (prevBtn) prevBtn.addEventListener('click', prevTrack);
 
-        for (var i = 0; i < trackItems.length; i++) {
-            (function(item) {
-                if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
-                if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
-                item.addEventListener('click', function() {
-                    var index = parseInt(item.getAttribute('data-track'), 10);
-                    if (!isFinite(index)) index = 0;
-                    goTo(index, false);
-                });
-                item.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        item.click();
-                    }
-                });
-            })(trackItems[i]);
+        function activateItem(node) {
+            if (!node) return;
+            var key = itemKey(node);
+            var idx = indexOfKey(key);
+            if (idx < 0) return;
+            goToCursor(idx);
         }
+
+        var playlist = root.querySelector('#playlist') || root.querySelector('.music-playlist');
+        if (playlist) {
+            playlist.addEventListener('click', function(e) {
+                if (e.target.closest('.guest-remove')) return;
+                activateItem(e.target.closest('.track-item'));
+            });
+            playlist.addEventListener('keydown', function(e) {
+                var node = e.target.closest ? e.target.closest('.track-item') : null;
+                if (!node) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateItem(node);
+                }
+            });
+        }
+
+        function renderGuests() {
+            var host = root.querySelector('#playlist-guest');
+            if (!host) return;
+            var old = host.querySelectorAll('.track-item');
+            for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+            var empty = host.querySelector('.guest-empty');
+            if (empty) empty.hidden = player.guests.length > 0;
+            for (var g = 0; g < player.guests.length; g++) {
+                var row = player.guests[g];
+                var el = document.createElement('div');
+                el.className = 'track-item';
+                el.setAttribute('data-key', 'file-' + row.id);
+                el.setAttribute('data-kind', 'file');
+                el.setAttribute('role', 'button');
+                el.setAttribute('tabindex', '0');
+                var dur = row.duration ? formatTime(row.duration) : '';
+                el.innerHTML =
+                    '<span class="track-number">' + (g + 1 < 10 ? '0' : '') + (g + 1) + '</span>' +
+                    '<div class="track-details"><span class="track-title"></span><span class="track-desc"></span></div>' +
+                    '<span class="track-duration"></span>';
+                el.querySelector('.track-title').textContent = row.title || '未命名来稿';
+                el.querySelector('.track-desc').textContent = row.author || '听众';
+                el.querySelector('.track-duration').textContent = dur;
+                if (row.canRemove) {
+                    var rm = document.createElement('button');
+                    rm.type = 'button';
+                    rm.className = 'guest-remove';
+                    rm.setAttribute('data-id', String(row.id));
+                    if (row.path) rm.setAttribute('data-path', row.path);
+                    rm.textContent = '撤下';
+                    el.appendChild(rm);
+                }
+                host.appendChild(el);
+            }
+        }
+
+        function safeStorageUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            if (url.indexOf('blob:') === 0) return url;
+            /* 无头验收夹具：只放行本机 http，生产列表仍必须是 works 桶的 https 地址。 */
+            if (window.__fxreGuestFixture && url.indexOf('http://127.0.0.1:') === 0) return url;
+            if (url.indexOf('https://') !== 0) return '';
+            if (url.indexOf('/storage/v1/object/public/works/') === -1) return '';
+            return url;
+        }
+
+        function extLabel(mime) {
+            if (!mime) return '';
+            if (mime.indexOf('mpeg') >= 0) return 'mp3';
+            if (mime.indexOf('mp4') >= 0 || mime.indexOf('aac') >= 0) return 'm4a';
+            if (mime.indexOf('ogg') >= 0) return 'ogg';
+            if (mime.indexOf('wav') >= 0 || mime.indexOf('wave') >= 0) return 'wav';
+            return '';
+        }
+
+        function setGuestTracks(rows) {
+            var prev = currentItem();
+            var prevKey = prev ? prev.key : '';
+            var wasPlaying = player.isPlaying;
+            var list = [];
+            rows = rows || [];
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                var url = safeStorageUrl(row && row.url);
+                if (!row || !url || row.hidden) continue;
+                list.push({
+                    id: String(row.id),
+                    title: row.title || '未命名来稿',
+                    author: row.author || '听众',
+                    url: url,
+                    mime: row.mime || '',
+                    extLabel: extLabel(row.mime),
+                    duration: (typeof row.duration === 'number' && isFinite(row.duration) && row.duration > 0) ? row.duration : 0,
+                    path: row.path || '',
+                    canRemove: !!row.canRemove
+                });
+            }
+            player.guests = list;
+            player.guestResolved = true;
+            renderGuests();
+            var kept = prevKey ? indexOfKey(prevKey) : -1;
+            if (prevKey && prevKey.indexOf('file-') === 0 && kept < 0) {
+                player.cursor = 0;
+                player.elapsed = 0;
+                silenceFile();
+                haltSound();
+                updateTrackInfo();
+                setPlayChrome(wasPlaying ? 'paused' : 'idle');
+                paintProgress(0, player.tracks[0].duration);
+                if (wasPlaying) playTrack();
+                return;
+            }
+            if (kept >= 0) player.cursor = kept;
+            else if (readPrefs().kind === 'file' && readPrefs().fileId) {
+                var saved = indexOfKey('file-' + readPrefs().fileId);
+                if (saved >= 0 && !wasPlaying) player.cursor = saved;
+                else if (saved < 0) writePrefs({ kind: 'synth', fileId: '' });
+            }
+            updateTrackInfo();
+            if (!wasPlaying) setPlayChrome('idle');
+        }
+
+        function refreshGuests() {
+            /* 无头验收注入来稿夹具时不要再向 Supabase 拉列表，以免把夹具冲掉。 */
+            if (window.__fxreGuestFixture) return Promise.resolve();
+            var client = window.supabaseClient;
+            if (!client || !root.querySelector('#playlist-guest')) return Promise.resolve();
+            return client.auth.getSession().then(function(sessionResult) {
+                var user = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
+                var uid = user && user.id;
+                var anon = !user || user.is_anonymous === true;
+                var rolePromise = (!anon && uid)
+                    ? client.from('profiles').select('role').eq('id', uid).maybeSingle()
+                    : Promise.resolve({ data: null });
+                return rolePromise.then(function(profile) {
+                    var role = profile && profile.data && profile.data.role;
+                    return client.from('submissions')
+                        .select('id,title,author_name,author_id,audio_url,audio_path,audio_mime,duration_sec,is_hidden')
+                        .eq('type', '音乐')
+                        .not('audio_url', 'is', null)
+                        .order('created_at', { ascending: false })
+                        .limit(40)
+                        .then(function(result) {
+                            if (result.error) {
+                                if (window.console) console.warn('[music] 来稿列表还不可用:', result.error.message);
+                                var note = root.querySelector('#guest-migrate');
+                                if (note && /audio_url|column/.test(result.error.message || '')) note.hidden = false;
+                                return;
+                            }
+                            var rows = [];
+                            (result.data || []).forEach(function(row) {
+                                if (!row || row.is_hidden) return;
+                                rows.push({
+                                    id: row.id,
+                                    title: row.title,
+                                    author: row.author_name,
+                                    url: row.audio_url,
+                                    path: row.audio_path,
+                                    mime: row.audio_mime,
+                                    duration: row.duration_sec,
+                                    canRemove: !!uid && !anon && (row.author_id === uid || role === 'moderator' || role === 'admin')
+                                });
+                            });
+                            setGuestTracks(rows);
+                        });
+                });
+            }).catch(function() {});
+        }
+
+        var guestPoll = 0;
+        var guestTimer = setInterval(function() {
+            guestPoll += 1;
+            if (!root.querySelector('#playlist-guest')) {
+                clearInterval(guestTimer);
+                return;
+            }
+            if (window.supabaseClient) {
+                clearInterval(guestTimer);
+                refreshGuests();
+                return;
+            }
+            if (guestPoll > 40) clearInterval(guestTimer);
+        }, 500);
+
+        root.__fxreSetGuestTracks = setGuestTracks;
+        root.__fxreRefreshGuests = refreshGuests;
 
         if (progressBar) {
             progressBar.addEventListener('click', function(e) {
                 var rect = progressBar.getBoundingClientRect();
                 if (!rect.width) return;
                 var ratio = (e.clientX - rect.left) / rect.width;
-                var track = player.tracks[player.currentTrack];
-                seekTo(ratio * track.duration);
+                var item = currentItem();
+                var dur = item && item.duration ? item.duration : 0;
+                if (item && item.kind === 'file' && player.media && isFinite(player.media.duration) && player.media.duration > 0) {
+                    dur = player.media.duration;
+                }
+                seekTo(ratio * dur);
             });
             progressBar.addEventListener('keydown', function(e) {
-                var track = player.tracks[player.currentTrack];
+                var item = currentItem();
+                var track = { duration: item && item.duration ? item.duration : 0 };
                 var step = (e.key === 'PageUp' || e.key === 'PageDown') ? 15 : 5;
                 if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
                     e.preventDefault();
@@ -581,10 +945,39 @@
 
         updateTrackInfo();
         setPlayChrome('idle');
-        paintProgress(0, player.tracks[player.currentTrack].duration);
+        var first = currentItem();
+        paintProgress(0, first && first.duration ? first.duration : 0);
     }
 
-    window.FxreMusic = { mount: mount, tracks: TRACKS };
+    var mounts = [];
+    var pendingGuests = null;
+    var origMount = mount;
+    mount = function(root) {
+        origMount(root);
+        root = root || document;
+        if (root.__fxreSetGuestTracks) {
+            mounts.push(root);
+            if (pendingGuests) root.__fxreSetGuestTracks(pendingGuests);
+        }
+    };
+
+    window.FxreMusic = {
+        mount: mount,
+        tracks: TRACKS,
+        setGuestTracks: function(rows) {
+            pendingGuests = rows;
+            for (var i = 0; i < mounts.length; i++) {
+                if (mounts[i].__fxreSetGuestTracks) mounts[i].__fxreSetGuestTracks(rows);
+            }
+        },
+        refreshGuests: function() {
+            var jobs = [];
+            for (var i = 0; i < mounts.length; i++) {
+                if (mounts[i].__fxreRefreshGuests) jobs.push(mounts[i].__fxreRefreshGuests());
+            }
+            return Promise.all(jobs);
+        }
+    };
 
     function maybeSelfBoot() {
         if (!document.documentElement || document.documentElement.getAttribute('data-fxre-music') !== 'self') return;

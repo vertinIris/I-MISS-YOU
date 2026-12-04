@@ -28,6 +28,25 @@ window.UploadManager = (function() {
         'image/svg+xml':   { ext: '.svg',  maxSize: 15 * 1024 * 1024, label: '\u56FE\u7247' }
     };
 
+    /* 来稿音频。不进社区拖拽的通用列表，只给作品页 prepareAudio / uploadAudio。 */
+    var AUDIO_MAX = 15 * 1024 * 1024;
+    var AUDIO_EXT = {
+        'audio/mpeg': '.mp3',
+        'audio/mp4': '.m4a',
+        'audio/aac': '.m4a',
+        'audio/ogg': '.ogg',
+        'audio/wav': '.wav',
+        'audio/wave': '.wav',
+        'audio/x-wav': '.wav'
+    };
+    var AUDIO_BY_EXT = {
+        'mp3': 'audio/mpeg',
+        'm4a': 'audio/mp4',
+        'aac': 'audio/aac',
+        'ogg': 'audio/ogg',
+        'wav': 'audio/wav'
+    };
+
     var dropZone = null;
     var fileInput = null;
     var progressBar = null;
@@ -119,6 +138,11 @@ window.UploadManager = (function() {
         }
 
         if (!typeInfo) {
+            var audioMime = normalizeAudioMime(file);
+            if (audioMime) {
+                showError('音频请到作品集页面上传');
+                return;
+            }
             showError('\u4E0D\u652F\u6301\u7684\u6587\u4EF6\u7C7B\u578B\u3002\u652F\u6301 .txt .md .json .csv \u00B7 .jpg .png .gif .webp .avif .bmp .svg');
             return;
         }
@@ -282,6 +306,89 @@ window.UploadManager = (function() {
         }
     }
 
+    function normalizeAudioMime(file) {
+        if (!file) return '';
+        var mime = (file.type || '').toLowerCase();
+        if (AUDIO_EXT[mime]) return mime === 'audio/wave' || mime === 'audio/x-wav' ? 'audio/wav' : mime;
+        var ext = (file.name || '').split('.').pop().toLowerCase();
+        return AUDIO_BY_EXT[ext] || '';
+    }
+
+    function readHead(file, done) {
+        var reader = new FileReader();
+        reader.onload = function(e) { done(new Uint8Array(e.target.result || []), null); };
+        reader.onerror = function() { done(null, '读不到文件头'); };
+        reader.readAsArrayBuffer(file.slice(0, 16));
+    }
+
+    /* 作品页在上传前调用。校验扩展名、MIME 和文件头，不碰社区投稿。 */
+    function prepareAudio(file) {
+        return new Promise(function(resolve) {
+            if (!file) {
+                resolve({ ok: false, reason: '还没有选择文件' });
+                return;
+            }
+            var mime = normalizeAudioMime(file);
+            if (!mime) {
+                resolve({ ok: false, reason: '只收 mp3、m4a、aac、ogg、wav' });
+                return;
+            }
+            if (file.size > AUDIO_MAX) {
+                resolve({ ok: false, reason: '文件过大。上限 15MB' });
+                return;
+            }
+            if (!window.FxreAudioMagic || typeof window.FxreAudioMagic.match !== 'function') {
+                resolve({ ok: false, reason: '文件头校验没有加载' });
+                return;
+            }
+            readHead(file, function(bytes, err) {
+                if (err || !bytes) {
+                    resolve({ ok: false, reason: err || '读不到文件头' });
+                    return;
+                }
+                if (!window.FxreAudioMagic.match(bytes, mime)) {
+                    resolve({ ok: false, reason: '文件内容和扩展名对不上，已拦住' });
+                    return;
+                }
+                resolve({
+                    ok: true,
+                    file: file,
+                    mime: mime,
+                    ext: AUDIO_EXT[mime] || '.bin',
+                    size: file.size
+                });
+            });
+        });
+    }
+
+    /* 写入 works 桶 audio/<uid>/。调用方必须已经确认是登录用户。 */
+    function uploadAudio(file, uid) {
+        return prepareAudio(file).then(function(checked) {
+            if (!checked.ok) return checked;
+            if (!uid) return { ok: false, reason: '登录后才能上传' };
+            if (!window.supabaseClient) return { ok: false, reason: '存储还没连上' };
+            var fileName = 'audio/' + uid + '/' + Date.now() + '_' +
+                Math.random().toString(36).slice(2, 8) + checked.ext;
+            return window.supabaseClient.storage
+                .from('works')
+                .upload(fileName, checked.file, { contentType: checked.mime, upsert: false })
+                .then(function(result) {
+                    if (result.error) {
+                        return { ok: false, reason: result.error.message || '上传失败' };
+                    }
+                    var url = window.supabaseClient.storage.from('works').getPublicUrl(fileName).data.publicUrl;
+                    return {
+                        ok: true,
+                        url: url,
+                        path: fileName,
+                        mime: checked.mime,
+                        size: checked.size,
+                        filename: checked.file.name
+                    };
+                });
+        });
+    }
+
     function getCurrentFile() {
         return currentFile;
     }
@@ -295,6 +402,8 @@ window.UploadManager = (function() {
         init: init,
         getCurrentFile: getCurrentFile,
         clearCurrentFile: clearCurrentFile,
-        ALLOWED_TYPES: ALLOWED_TYPES
+        ALLOWED_TYPES: ALLOWED_TYPES,
+        prepareAudio: prepareAudio,
+        uploadAudio: uploadAudio
     };
 })();

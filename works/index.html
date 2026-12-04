@@ -96,8 +96,8 @@
 
                 <div class="music-playlist" id="playlist">
                     <div class="playlist-header">
-                        <span>五首</span>
-                        <span class="playlist-badge">原创 · 非商业</span>
+                        <span>调频 9072</span>
+                        <span class="playlist-badge">站点原创</span>
                     </div>
                     <div class="track-item active" data-track="0" role="button" tabindex="0" aria-current="true">
                         <span class="track-number">01</span>
@@ -139,6 +139,14 @@
                         </div>
                         <span class="track-duration">8:00</span>
                     </div>
+                    <div id="playlist-guest" class="playlist-group">
+                        <div class="playlist-header">
+                            <span>来稿作品</span>
+                            <span class="playlist-badge">作者署名</span>
+                        </div>
+                        <p class="guest-empty" id="guest-empty">还没有来稿。</p>
+                        <p class="guest-migrate" id="guest-migrate" hidden>来稿列表还没建好。需要先在 Supabase 执行 migration-032。</p>
+                    </div>
                 </div>
 
                 <div class="music-disclaimer" id="works-terms">
@@ -146,11 +154,42 @@
                     <p>这些曲子是飞行雪绒的原创，用 Web Audio 在浏览器里实时合成，不是成品音文件。</p>
                     <p>非商业同人。未经允许，不要转载、二次上传，也不要商用。</p>
                     <p>不是《鸣潮》的官方原声。这里不提供整轨下载。</p>
+                    <p>来稿的版权归作者。本站只在站内播放。权利人可以要求下架。不要把来稿转到别处，当成自己的资源。</p>
                 </div>
             </div>
         </section>
+
+        <section class="section works-upload" id="works-upload" aria-labelledby="works-upload-title">
+            <div class="section-header">
+                <h2 class="section-title" id="works-upload-title">把一首交上来</h2>
+                <p class="section-desc" id="works-upload-note">访客可以听。上传要先登录。</p>
+            </div>
+            <form class="works-form" id="works-audio-form">
+                <label class="works-field">
+                    <span>曲名</span>
+                    <input class="form-input" id="works-audio-title" name="title" type="text" maxlength="100" required autocomplete="off">
+                </label>
+                <label class="works-field">
+                    <span>音频文件</span>
+                    <input id="works-audio-file" name="file" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav">
+                </label>
+                <p class="works-hint">mp3、m4a，也可以是 ogg 或 wav。单首不超过 15MB。没有整包下载。</p>
+                <label class="works-rights">
+                    <input id="works-audio-rights" type="checkbox">
+                    <span>我确认：这是我的原创，或我有权在本站非商业同人范围内分享；我授权本站在站内播放；这不是《鸣潮》官方原声，也不是他人受版权保护的商业歌曲。虚假声明会被下架。</span>
+                </label>
+                <button class="btn-primary" id="works-audio-submit" type="submit">送上电台</button>
+                <p class="works-form-status" id="works-audio-status" role="status"></p>
+            </form>
+        </section>
     </main>
 
+    <script src="../forum/js/supabase.min.js"></script>
+    <script src="../js/supabase-adapter.js"></script>
+    <script src="../js/rate-limiter.js"></script>
+    <script src="../js/audio-magic.js"></script>
+    <script src="../js/upload-manager.js"></script>
     <script defer src="../js/music-space.js"></script>
+    <script defer src="../js/works-audio.js"></script>
 </body>
 </html>

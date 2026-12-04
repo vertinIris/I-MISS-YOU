@@ -20,7 +20,7 @@ const jsFiles = [
     'forum/js/forum.js', 'forum/js/forum-auth.js', 'forum/js/forum-cloud.js',
     'forum/js/forum-chat.js', 'forum/js/forum-data.js', 'forum/js/forum-sync.js',
     'forum/js/forum-upload.js',     'forum/js/forum-easter.js', 'forum/js/forum-supabase.js',
-      'js/reset-password.js', 'forum/js/forum-music.js', 'js/music-space.js'
+      'js/reset-password.js', 'forum/js/forum-music.js', 'js/music-space.js', 'js/audio-magic.js', 'js/works-audio.js'
 ];
 
 const assets = [
@@ -51,14 +51,15 @@ const symbolChecks = [
     { file: 'js/supabase-loader.js', includes: ['forum/js/supabase.min.js', '__supabaseLoadFailed'] },
     { file: 'scripts/build-phase2.mjs', includes: ['匹配数 0 视为构建失败'] },
     { file: 'index.html', includes: ['sig-freqbar', 'id="play-btn"', 'id="music-live"', 'id="music-volume"', 'sn-footer', '90.72', '今夜在听', 'works/index.html', '未经允许'] },
-    { file: 'works/index.html', includes: ['飞行雪绒的作品集', '星炬学院的深夜', '信号中的回响', '渐湖的冰面', '双形态协奏曲', '调频9072', '未经允许', '不是《鸣潮》', '不提供整轨下载', 'data-fxre-music="self"'] },
+    { file: 'works/index.html', includes: ['飞行雪绒的作品集', '星炬学院的深夜', '信号中的回响', '渐湖的冰面', '双形态协奏曲', '调频9072', '未经允许', '不是《鸣潮》', '不提供整轨下载', 'data-fxre-music="self"', '来稿作品', 'works-audio-rights', 'js/works-audio.js'] },
+    { file: 'db/migration-032-listener-audio.sql', includes: ['rights_declared', 'works_auth_upload', 'audio/mpeg'] },
     { file: 'js/music-space.js', includes: ['clearTimeout', 'generation', 'fxre_music_prefs', 'FxreMusic'] },
     { file: 'forum/index.html', includes: ['id="stf-listen"', '去夜电台听', 'id="stf-hidden-trigger"', 'sn-footer'] },
     { file: 'js/repository.js', includes: ['function personName'] },
 ];
 
 /** 期望存在的 migration 前缀（020 有 tables/chat 双文件属历史命名，均计入） */
-const MIGRATION_MAX = 30;
+const MIGRATION_MAX = 32;
 
 /** 顶层 ESM 特征：vm.Script 无法解析，spawn 不可用时应跳过而非误报 */
 const ESM_RE = /^\s*(?:import|export)\s|^\s*export\s*\{|import\.meta/m;
@@ -259,7 +260,7 @@ console.log('\n=== 本切片回归 ===');
         const works = readFileSync(join(root, 'works/index.html'), 'utf8');
         const needed = ['飞行雪绒的作品集', '未经允许', '不是《鸣潮》', '不提供整轨下载', 'id="play-btn"'];
         const missing = needed.filter((s) => !works.includes(s));
-        if (missing.length || works.includes('download=') || works.includes('.mp3') || works.includes('contextmenu')) {
+        if (missing.length || /download=/.test(works) || /href="[^"]*\.mp3/.test(works) || works.includes('contextmenu')) {
             console.log('FAIL 作品页版权或播放器不完整', missing.join(','));
             failed++;
         } else console.log('OK 作品页列出曲目、可播放、无整轨下载');
@@ -272,6 +273,13 @@ console.log('\n=== 本切片回归 ===');
         console.log('FAIL 论坛红线 DOM 缺失');
         failed++;
     } else console.log('OK 论坛彩蛋入口 / sn-footer 仍在');
+    const magic = spawnSync(process.execPath, [join(root, 'scripts/audio-magic-check.mjs')], { encoding: 'utf8' });
+    if (magic.stdout) process.stdout.write(magic.stdout);
+    if (magic.status !== 0) {
+        if (magic.stderr) process.stderr.write(magic.stderr);
+        console.log('FAIL 音频文件头校验');
+        failed++;
+    }
     const dedupe = spawnSync(process.execPath, [join(root, 'scripts/import-dedupe-check.mjs')], { encoding: 'utf8' });
     if (dedupe.stdout) process.stdout.write(dedupe.stdout);
     if (dedupe.status !== 0) {
