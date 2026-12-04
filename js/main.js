@@ -349,7 +349,7 @@
             if (!opt) return;
             var loc = opt.getAttribute('data-location');
             var realm = opt.getAttribute('data-realm');
-            current.textContent = '在线 · ' + loc;
+            current.textContent = '今夜从这里收听 · ' + loc;
             for (var j = 0; j < options.length; j++) options[j].classList.remove('active');
             opt.classList.add('active');
             applySnowRealm(loc, realm, writeOpts);

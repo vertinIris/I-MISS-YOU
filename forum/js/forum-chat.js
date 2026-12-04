@@ -829,8 +829,8 @@
         bd.hidden = !on;
         if (els.expand) {
             els.expand.setAttribute('aria-expanded', on ? 'true' : 'false');
-            els.expand.textContent = on ? '收起' : '放大';
-            els.expand.title = on ? '收起回侧栏' : '放大聊天面板';
+            els.expand.textContent = on ? '收回记录' : '放大记录';
+            els.expand.title = on ? '收回记录' : '放大记录';
         }
         var panel = $('stf-chat-panel');
         var entry = $('stf-chat-entry');

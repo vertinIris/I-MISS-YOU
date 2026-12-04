@@ -167,7 +167,6 @@
     <section class="forum-section forum-section--overview">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">SECTIONS</span>
                 <h2 class="section-title">功能区导览</h2>
                 <p class="section-desc">从一个入口，走到鸣潮的每一个角落</p>
             </div>
@@ -240,7 +239,6 @@
     <section class="forum-section forum-section--core" id="stf-community">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">BULLETIN</span>
                 <h2 class="section-title">布告栏</h2>
                 <p class="section-desc">学院研讨钉板 · 邮戳式帖笺 · 筛选 / 置顶 / 楼中楼 · 夜电台叙事请回飞行雪绒</p>
             </div>
@@ -297,7 +295,7 @@
                         <span class="sig-drawer__handle" aria-hidden="true"></span>
                         <div class="stf-composer__input-row">
                             <input type="text" class="stf-composer__input" id="stf-qc-title"
-                                   placeholder="分享你的鸣潮同人思考、作品或话题…"
+                                   placeholder="写下要张贴的标题"
                                    aria-label="新帖标题，点击展开完整编辑器">
                             <button type="button" class="btn-primary stf-composer__expand" id="stf-qc-expand"
                                     aria-expanded="false" aria-controls="stf-qc-fields" title="展开完整编辑器">
@@ -338,7 +336,7 @@
                                 <span class="stf-composer__counter"><span id="stf-qc-count">0</span> / 4000</span>
                                 <div class="stf-composer__btns">
                                     <button type="button" class="btn-ghost" id="stf-qc-cancel">收起</button>
-                                    <button type="button" class="btn-primary" id="stf-qc-submit">发布新帖</button>
+                                    <button type="button" class="btn-primary" id="stf-qc-submit">张贴布告</button>
                                 </div>
                             </div>
                         </div>
@@ -376,7 +374,7 @@
                     <div class="stf-composer" id="stf-composer">
                         <button type="button" class="stf-composer-trigger" id="stf-composer-trigger" aria-expanded="false" aria-controls="stf-composer-form">
                             <span class="stf-composer-avatar" aria-hidden="true">✎</span>
-                            <span class="stf-composer-placeholder">说点什么，或分享你的鸣潮同人…</span>
+                            <span class="stf-composer-placeholder">正文写在这张稿纸上。</span>
                             <span class="stf-composer-hint">发帖</span>
                         </button>
                         <form class="stf-composer-form" id="stf-composer-form" hidden>
@@ -524,7 +522,7 @@
                                     <span class="stf-chat-online" id="stf-chat-online">此刻在线</span>
                                     <span class="stf-aside-meta" id="stf-stat-online" hidden></span>
                                     <div class="stf-chat-header-actions">
-                                        <button type="button" class="stf-chat-expand" id="stf-chat-expand" aria-expanded="false" title="放大聊天面板">放大</button>
+                                        <button type="button" class="stf-chat-expand" id="stf-chat-expand" aria-expanded="false" title="放大记录">放大记录</button>
                                     </div>
                                 </div>
                                 <p class="stf-chat-log-note">下面是频段记录。写过字的人，此刻不一定还在。</p>
@@ -573,9 +571,8 @@
                 <div class="archive-lamp" aria-hidden="true"></div>
                 <div class="archive-shelf archive-shelf--four" id="archive-album-grid">
 
-                    <!-- 爱弥斯：栅格内强调（span 宽列），不破坏响应式 -->
-                    <div class="archive-float archive-float--featured">
-                        <a class="character-archive-card is-featured" href="../characters/aimisi/index.html" style="--char: var(--aimisi-pink);" data-cat="STF-01">
+                    <div class="archive-float">
+                        <a class="character-archive-card" href="../characters/aimisi/index.html" style="--char: #F4729B;" data-cat="STF-01">
                             <span class="character-archive-cat" aria-hidden="true">STF-01</span>
                             <span class="character-archive-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -608,7 +605,8 @@
                             </span>
                             <span class="character-archive-name">达妮娅</span>
                             <span class="character-archive-alias">泡泡与虚质</span>
-                            <span class="character-archive-line">星炬学院学生，热熔音感仪共鸣者，已确认失踪，未对学院构成威胁。</span>
+                            <span class="character-archive-tier">项目原创</span>
+                            <span class="character-archive-line">虚质科学部学生，热熔音感仪共鸣者。项目原创：登记为失踪，未对学院构成直接威胁。</span>
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
@@ -847,7 +845,7 @@
         <div class="stf-modal-backdrop" data-close></div>
         <div class="stf-modal-panel glass">
             <div class="stf-modal-header">
-                <h3>在讨论区发帖</h3>
+                <h3>张贴布告</h3>
                 <button type="button" class="stf-modal-close" data-close aria-label="关闭">×</button>
             </div>
             <form class="stf-submit-form">
@@ -921,7 +919,7 @@
                     <div class="stf-upload-preview" id="stf-submit-upload-preview" hidden></div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn-primary magnetic"><span>发布帖子</span></button>
+                    <button type="submit" class="btn-primary magnetic"><span>张贴布告</span></button>
                     <button type="button" class="btn-ghost magnetic" data-close><span>取消</span></button>
                     <span class="stf-draft-hint" id="stf-submit-draft" aria-live="polite"></span>
                 </div>
@@ -1324,7 +1322,7 @@
     <!-- Stage II: 15 个本地 JS 合并为 1 个 bundle（696KB→534KB ↓23.3%）+ SRI 完整性校验 -->
     <!-- forum-supabase.js 内含 waitForSDK 轮询，不依赖 CDN SDK 严格顺序；bundle 可安全先于 SDK 加载 -->
     <script defer src="../dist/bundle-forum.js?v=11.7.6"
-            integrity="sha384-zxCLnJZa0y8Lw6pe52Vxb+a/+t9ev0mlIyw1KSn/mypcoLgjC0X18nkoGutYqfO0"
+            integrity="sha384-K79Dgxe+os4dH3fUoeHj9tk5PqXzg4X96m02jI9Qq703lXZJQcqAjWVxORZzC7it"
             crossorigin="anonymous"></script>
     <!-- 同步状态监测 / 主动同步按钮：独立加载，确保无论 bundle 是否执行都会挂载
          （forum-sync.js 自带幂等守卫，重复加载不会双初始化）。需在 StarTorchData 之后。 -->

@@ -230,6 +230,7 @@ body::after {
 .section-header { max-width: 68ch; margin-bottom: 2.5rem; }
 /* 区块眉标：去强 uppercase+宽字距（Fable/AI eyebrow 味），保留 mono 电台感 */
 .section-label {
+  display: none;
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   letter-spacing: 0.05em;

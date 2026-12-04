@@ -1211,9 +1211,10 @@ button[data-action="submit-post"] {
 
 .stf-letters {
   margin-top: 16px;
-  padding: 12px;
-  border: 1px solid rgba(238, 242, 248, 0.16);
-  background: #121826;
+  padding: 14px 12px 12px;
+  border: 1px solid rgba(232, 197, 106, 0.35);
+  border-radius: 2px;
+  background: #1c1814;
 }
 .stf-letters h3 {
   margin: 0 0 6px;
@@ -1248,34 +1249,41 @@ button[data-action="submit-post"] {
 /* ---------- 方向 A：走廊隔板，七牌等大，默认静止 ---------- */
 .archive-cabinet {
   position: relative;
-  border: 1px solid rgba(90, 74, 48, 0.85);
+  border: 12px solid #2a241c;
   border-radius: 2px;
-  background: #12161f;
-  padding: 22px 14px 12px;
-  overflow: hidden;
+  background: #14110e;
+  box-shadow: inset 0 0 0 1px rgba(247, 243, 247, 0.28);
+  padding: 18px 14px 10px;
+  overflow-x: clip;
 }
 .archive-lamp {
   position: absolute;
   top: 0;
-  left: 6%;
-  width: 38%;
-  height: 42%;
-  background: radial-gradient(ellipse at 18% 0%, rgba(232, 197, 106, 0.18), transparent 70%);
+  left: 4%;
+  width: 36%;
+  height: 38%;
+  background: radial-gradient(ellipse at 12% 0%, rgba(232, 197, 106, 0.2), transparent 68%);
   pointer-events: none;
 }
 .archive-shelf {
   display: grid;
   gap: 12px;
   position: relative;
-  padding: 12px 8px 16px;
-  margin: 0 0 8px;
-  border-bottom: 7px solid #3a3228;
+  padding: 14px 6px 18px;
+  margin: 0 0 10px;
+  background: linear-gradient(#3f362c, #3f362c) 0 100% / 100% 10px no-repeat;
 }
 .archive-shelf--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .archive-shelf--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 75%;
-  margin-inline: auto;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-inline: 0;
+}
+.archive-shelf--three > .archive-float {
+  width: calc((100% - 36px) / 4);
+  flex: 0 0 calc((100% - 36px) / 4);
 }
 .archive-cabinet .archive-float {
   position: relative !important;
@@ -1295,8 +1303,8 @@ button[data-action="submit-post"] {
   min-height: 148px;
   height: 100%;
   padding: 12px 12px 14px !important;
-  background: #1a1714 !important;
-  border: 1px solid rgba(247, 243, 247, 0.16) !important;
+  background: #221c16 !important;
+  border: 1px solid #8a7344 !important;
   border-radius: 2px !important;
   box-shadow: none !important;
   transform: none !important;
@@ -1324,6 +1332,11 @@ button[data-action="submit-post"] {
   font-size: 0.82rem !important;
 }
 .archive-cabinet .character-archive-line { display: none !important; }
+.archive-cabinet .character-archive-tier {
+  color: #E8C56A;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
 .archive-cabinet .character-archive-cta { color: #A8C4F0 !important; }
 .archive-cabinet-foot {
   margin: 8px 0 0;
@@ -1361,12 +1374,21 @@ button.stf-submit,
 }
 .stf-chat-entry-line { display: block; }
 .stf-chat-dot { box-shadow: none !important; }
+.magnetic,
+.magnetic:hover,
+.magnetic:active {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+.magnetic:active { transform: scale(0.98) !important; }
 @media (max-width: 768px) {
-  .archive-shelf--four,
+  .archive-shelf--four { grid-template-columns: 1fr 1fr; }
   .archive-shelf--three {
+    display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+  .archive-shelf--three > .archive-float {
     width: auto;
-    margin-inline: 0;
+    flex: none;
   }
 }
 @media (max-width: 480px) {

@@ -257,8 +257,8 @@
         if (trigger) {
             var user = currentUser();
             trigger.textContent = user
-                ? (user.name + '，说点什么…')
-                : '说点什么，或分享你的鸣潮同人…';
+                ? (user.name + '，写下要张贴的标题')
+                : '写下要张贴的标题';
         }
         updateStaffBar();
         /* 登录后补上隐藏按钮；登出后移除 */
@@ -2272,110 +2272,8 @@
         updateSignal();
     }
 
-    /* ============ 角色档案：倾斜 3D 竖环（billboard）/ 移动端横向 snap ============ */
     function initArchiveOrbit() {
-        /* 隔板柜是静物：不搬卡片、不开透视、不公转。函数名保留给门禁。 */
         return;
-        var grid = document.getElementById('archive-album-grid');
-        var orbit = document.getElementById('archive-orbit');
-        var ring = document.getElementById('archive-orbit-ring');
-        if (!grid || !orbit || !ring) return;
-
-        var mq = window.matchMedia
-            ? window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)')
-            : null;
-        var cards = Array.prototype.slice.call(grid.querySelectorAll('.archive-float'));
-        if (!cards.length) return;
-
-        var paused = false;
-        var rafId = 0;
-        var baseAngle = 0;
-        var DEG_PER_MS = 360 / 58000;
-
-        function layoutMetrics() {
-            var w = orbit.clientWidth || 720;
-            /* W2 重标定：倾斜后半径略增、yLift 上移，避免卡片挤中 */
-            /* 标本柜：半径略大、前后景差更开，避免「框内贴片」 */
-            var radius = Math.min(380, Math.max(250, Math.floor(w * 0.4)));
-            return { radius: radius, yLift: -28 };
-        }
-
-        /* 标本柜：两层隔板，卡片正面可读。
-           旧的绕 Y 公转把后排缩到看不清，用户预览里就是这个问题。 */
-        function paint() {
-            cards.forEach(function (card) {
-                card.classList.add('is-orbit-item', 'is-cabinet-item');
-                card.style.removeProperty('transform');
-                card.style.removeProperty('z-index');
-                card.style.removeProperty('opacity');
-                card.style.removeProperty('filter');
-            });
-        }
-
-        function loop() {
-            rafId = 0;
-        }
-
-        function startLoop() {
-            if (rafId) return;
-            loop._last = 0;
-            rafId = requestAnimationFrame(loop);
-        }
-
-        function stopLoop() {
-            if (rafId) cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
-
-        function enableOrbit(on) {
-            orbit.hidden = !on;
-            grid.classList.toggle('is-orbit-source', !!on);
-            document.documentElement.classList.toggle('archive-orbit-active', !!on);
-            if (on) {
-                cards.forEach(function (card) { ring.appendChild(card); });
-                document.documentElement.classList.add('archive-cabinet');
-                paint();
-            } else {
-                document.documentElement.classList.remove('archive-cabinet');
-                stopLoop();
-                cards.forEach(function (card) {
-                    card.classList.remove('is-orbit-item', 'is-cabinet-item');
-                    card.style.removeProperty('transform');
-                    card.style.removeProperty('z-index');
-                    card.style.removeProperty('opacity');
-                    card.style.removeProperty('filter');
-                    grid.appendChild(card);
-                });
-            }
-        }
-
-        function sync() {
-            enableOrbit(!!(mq && mq.matches));
-        }
-
-        sync();
-        if (mq) {
-            if (mq.addEventListener) mq.addEventListener('change', sync);
-            else if (mq.addListener) mq.addListener(sync);
-        }
-        window.addEventListener('resize', function () {
-            if (document.documentElement.classList.contains('archive-orbit-active')) paint(baseAngle);
-        }, { passive: true });
-
-        function setPaused(v) {
-            paused = !!v;
-            ring.classList.toggle('is-paused', paused);
-        }
-        ring.addEventListener('mouseenter', function () { setPaused(true); });
-        ring.addEventListener('mouseleave', function () { setPaused(false); });
-        ring.addEventListener('focusin', function () { setPaused(true); });
-        ring.addEventListener('focusout', function () {
-            if (!ring.contains(document.activeElement)) setPaused(false);
-        });
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) stopLoop();
-            else if (document.documentElement.classList.contains('archive-orbit-active')) startLoop();
-        });
     }
 
     /* ============ 地址 / realm：顶栏自选 + 与主站 SnowRealm 双向同步 ============ */

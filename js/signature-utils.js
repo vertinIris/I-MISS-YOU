@@ -35,13 +35,13 @@
 
     // ---------- N9 Side-Chip: 滚动进度填充 + Section 标签 ----------
     var SECTION_LABELS = [
-        { id: 'hero',      label: '§ 00 · HERO' },
-        { id: 'profile',   label: '§ 01 · PROFILE' },
-        { id: 'music',     label: '§ 02 · MUSIC' },
-        { id: 'timeline',  label: '§ 03 · TIMELINE' },
-        { id: 'diary',     label: '§ 04 · DIARY' },
-        { id: 'submit',    label: '§ 05 · SUBMIT' },
-        { id: 'community', label: '§ 06 · INBOX' }
+        { id: 'hero',      label: '调频 9072' },
+        { id: 'profile',   label: '电台档案' },
+        { id: 'music',     label: '音乐空间' },
+        { id: 'timeline',  label: '频道日志' },
+        { id: 'diary',     label: '角色日志' },
+        { id: 'submit',    label: '听众来信' },
+        { id: 'community', label: '听众来信' }
     ];
 
     function initSideChip() {
