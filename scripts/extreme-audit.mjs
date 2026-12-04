@@ -100,7 +100,7 @@ const forumCss = read('forum/forum.css');
 
 console.log('\n=== Migration 链 ===');
 const migFiles = existsSync(join(root, 'db')) ? readdirSync(join(root, 'db')) : [];
-for (let n = 1; n <= 30; n++) {
+for (let n = 1; n <= 32; n++) {
     const prefix = `migration-${String(n).padStart(3, '0')}`;
     if (migFiles.some(f => f.startsWith(prefix))) ok(prefix);
     else fail('缺 ' + prefix);

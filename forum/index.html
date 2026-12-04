@@ -38,11 +38,11 @@
     <!-- v10.1: 主题偏好同步脚本提取为外部文件，配合 CSP 加固（移除 'unsafe-inline'）；必须在 CSS 前同步执行避免 FOUC -->
     <script src="js/forum-theme-bootstrap.js"></script>
     <!-- Styles (Stage II: 8 个 CSS 合并压缩为 1 个 → dist/css/forum.min.css，222KB→152KB) -->
-    <link rel="stylesheet" href="../dist/css/forum.min.css?v=11.7.6-plaque">
+    <link rel="stylesheet" href="../dist/css/forum.min.css?v=11.7.7">
       <!-- Edge/legacy Chromium 兼容层：必须在 min.css 之后，@supports 能力检测自动启用 -->
       <link rel="stylesheet" href="../css/edge-compat.css">
       <!-- 重设计覆盖样式：左固定筛选栏 / 档案处尾页（在既有样式之后加载） -->
-      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-shelf">
+      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.7">
       <!-- 档案柜视觉：forum-visual 需与 redesign 同破缓存 -->
     <!-- P0 UX: Notyf Toast 通知样式（自托管 vendor，SRI 保护） -->
     <link rel="stylesheet" href="../vendor/notyf/notyf.min.css"
@@ -1078,7 +1078,7 @@
             <div class="sn-footer__col sn-footer__col--meta">
                 <div class="sn-footer__postmark">SENT · 9072</div>
                 <p>星炬学院由同好共建 · 非官方・非商业</p>
-                <p class="sn-footer__copy">© 星炬学院 · <span id="stf-footer-year">2026</span> · 以思念调频 · v11.7.6</p>
+                <p class="sn-footer__copy">© 星炬学院 · <span id="stf-footer-year">2026</span> · 以思念调频 · v11.7.7</p>
                 <button type="button" class="stf-hidden-trigger" id="stf-hidden-trigger" aria-label="隐藏信号" style="background:none;border:none;padding:0;margin-top:8px;cursor:pointer;opacity:0.55;">
                     <svg class="stf-hidden-snowflake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="width:22px;height:22px;">
                         <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/>
@@ -1321,7 +1321,7 @@
     <script defer src="../forum/js/forum-import-data.js"></script>
     <!-- Stage II: 15 个本地 JS 合并为 1 个 bundle（696KB→534KB ↓23.3%）+ SRI 完整性校验 -->
     <!-- forum-supabase.js 内含 waitForSDK 轮询，不依赖 CDN SDK 严格顺序；bundle 可安全先于 SDK 加载 -->
-    <script defer src="../dist/bundle-forum.js?v=11.7.6"
+    <script defer src="../dist/bundle-forum.js?v=11.7.7"
             integrity="sha384-K79Dgxe+os4dH3fUoeHj9tk5PqXzg4X96m02jI9Qq703lXZJQcqAjWVxORZzC7it"
             crossorigin="anonymous"></script>
     <!-- 同步状态监测 / 主动同步按钮：独立加载，确保无论 bundle 是否执行都会挂载

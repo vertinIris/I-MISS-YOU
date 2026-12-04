@@ -118,6 +118,18 @@ const CHECKS = [
         ],
         forbids: [],
     },
+    {
+        path: '/works/',
+        name: '作品页',
+        asserts: [
+            { key: 'title', re: /飞行雪绒的作品集/g, min: 1, desc: '作品集标题' },
+            { key: 'terms', re: /未经允许/g, min: 1, desc: '版权说明在页面上' },
+            { key: 'not-ost', re: /不是《鸣潮》/g, min: 1, desc: '写明不是官方原声' },
+            { key: 'play', re: /id="play-btn"/g, min: 1, desc: '作品页有播放按钮' },
+            { key: 'track', re: /星炬学院的深夜/g, min: 1, desc: '五首标题在页' },
+        ],
+        forbids: [],
+    },
 ];
 
 async function main() {
