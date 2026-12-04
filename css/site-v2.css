@@ -293,8 +293,33 @@ body::after {
 .stat-value { font-family: var(--font-display); font-size: var(--fs-h2); color: var(--ink); }
 .stat-label { color: var(--ink-3); font-size: var(--fs-small); }
 
-/* ---------- 9. 音乐模块（编辑式玻璃） ---------- */
-.music-module { padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 2rem; overflow: visible; position: relative; z-index: 2; }
+/* ---------- 9. 音乐：飞行雪绒的磁带终端（机体本身，不再套玻璃卡） ---------- */
+#music.section,
+#works-player.section {
+  max-width: 1080px;
+  position: relative;
+  z-index: 10002;
+}
+.music-module,
+.music-module.glass {
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(15rem, 0.9fr);
+  grid-template-areas: "deck shelf" "note shelf";
+  gap: 1rem 1.15rem;
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+  background: #2A2622 !important;
+  border: 1px solid #6A6258 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.music-player { grid-area: deck; }
+.music-playlist { grid-area: shelf; align-self: start; }
+.music-disclaimer { grid-area: note; }
 .music-works-entry { margin-top: 0.9rem; }
 .music-works-entry a {
   font-family: var(--font-mono);
@@ -303,57 +328,116 @@ body::after {
   border-bottom: 1px solid rgba(244, 114, 155, 0.55);
 }
 .music-works-entry a:hover { color: #F9AEC7; }
-.music-player { display: grid; gap: 1.5rem; position: relative; z-index: 1; }
-.music-visualizer { height: 120px; border-radius: var(--r-md); overflow: hidden; background: var(--surface); border: 1px solid var(--rule); position: relative; z-index: 0; }
-#viz-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
-.tape-deck { display: none !important; pointer-events: none; }
-.music-player-info,
-.music-playlist,
-.music-controls,
-.track-item { position: relative; z-index: 1; }
-.music-now-playing { display: flex; align-items: center; gap: 1rem; }
-.music-disc {
-  width: 64px; height: 64px; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--rule-strong);
-  color: var(--rose); display: grid; place-items: center; flex: 0 0 auto;
+.music-player {
+  display: grid;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
 }
-.music-disc svg { width: 60%; height: 60%; }
-.music-track-name { font-family: var(--font-display); font-size: var(--fs-h3); color: var(--ink); }
-.music-track-meta { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-small); }
-.music-controls { display: flex; gap: 0.8rem; align-items: center; }
-.music-btn {
-  width: 44px; height: 44px; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--rule-strong) !important;
-  color: var(--ink) !important; display: grid; place-items: center;
-  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+.tape-window,
+.tape-deck,
+.tape-mesh,
+.tape-reel,
+.tape-hub,
+#viz-canvas { pointer-events: none; }
+.tape-window {
+  background: #14181C;
+  border: 1px solid rgba(168, 216, 255, 0.4);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
 }
-.music-btn:hover { border-color: var(--rose) !important; transform: translateY(-1px); }
-.music-btn-play { background: var(--rose) !important; color: var(--paper) !important; border-color: var(--rose) !important; }
-.music-btn-play .pause-icon { display: none; }
-.music-btn-play[aria-pressed="true"] .play-icon { display: none; }
-.music-btn-play[aria-pressed="true"] .pause-icon { display: block; }
-.music-live {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  color: var(--ink-3, #9C93A6);
-}
-.music-volume {
-  display: flex;
+.tape-deck {
+  display: flex !important;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.2rem;
-  color: var(--ink-3, #9C93A6);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  pointer-events: none;
 }
-.music-volume input {
-  width: min(9rem, 40vw);
-  accent-color: #F4729B;
+.tape-mesh {
+  flex: 1;
+  height: 46px;
+  margin: 0 0.7rem;
+  border-radius: 3px;
+  background-color: #8E8880;
+  background-image: radial-gradient(circle, #4E4A46 0.55px, rgba(0, 0, 0, 0) 0.7px);
+  background-size: 4px 4px;
 }
-.music-progress { display: flex; align-items: center; gap: 0.8rem; }
-.music-time { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-micro); }
-.music-progress-bar {
+.tape-reel {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  position: relative;
+  flex: 0 0 auto;
+  background: #C4A46A;
+  background: repeating-conic-gradient(from 0deg, #C4A46A 0 8deg, #8C7040 8deg 14deg);
+  animation: fxre-reel 5.4s linear infinite;
+  animation-play-state: paused;
+}
+.tape-deck.playing .tape-reel { animation-play-state: running; }
+.tape-hub {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #7EB6DE;
+}
+.tape-deck.playing .tape-hub { animation: fxre-hub 2.8s ease-in-out infinite; }
+@keyframes fxre-reel { to { transform: rotate(360deg); } }
+@keyframes fxre-hub {
+  0%, 100% { background: #7EB6DE; }
+  50% { background: #D7EEFF; }
+}
+.music-disc { display: none !important; }
+.term-screen {
+  background: #D5DCC8;
+  color: #1C2418;
+  border: 1px solid #8A947C;
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem 0.55rem;
+  min-width: 0;
+}
+.term-station {
+  margin: 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: #3D4A34;
+}
+.music-module .music-track-name {
+  margin: 0.15rem 0 0;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: #1C2418;
+}
+.music-module .music-track-meta,
+.music-module .music-live {
+  margin: 0.2rem 0 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #243024;
+}
+.music-visualizer {
+  height: 36px;
+  margin-top: 0.45rem;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #E7EDDE;
+  border: 1px solid #8A947C;
+  position: relative;
+  z-index: 0;
+}
+#viz-canvas { width: 100%; height: 100%; display: block; }
+.music-module .music-progress { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.4rem; }
+.music-module .music-time {
+  color: #1C2418;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+.music-module .music-progress-bar {
   position: relative;
   flex: 1;
   height: 28px;
@@ -361,48 +445,177 @@ body::after {
   background: transparent;
   cursor: pointer;
 }
-.music-progress-bar::before {
+.music-module .music-progress-bar::before {
   content: "";
   position: absolute;
   left: 0; right: 0; top: 50%;
   height: 4px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: rgba(247, 243, 247, 0.28);
+  background: rgba(28, 36, 24, 0.28);
 }
-.music-progress-fill {
+.music-module .music-progress-fill {
   position: absolute;
   left: 0; top: 50%;
   height: 4px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: #F4729B;
+  background: #7A3048;
   width: 0;
 }
-.music-playlist { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
-.playlist-header { display: flex; justify-content: space-between; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.1em; margin-bottom: 1rem; }
-.track-item {
-  display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0.5rem;
-  border-bottom: 1px solid var(--rule); cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+.music-controls {
+  display: flex;
+  gap: 0.55rem;
+  align-items: stretch;
+  position: relative;
+  z-index: 2;
 }
-.track-item:hover { transform: translateX(4px); background: var(--surface); }
-.track-item.active { background: var(--rose-dim); }
-.track-number { font-family: var(--font-mono); color: var(--ink-3); font-size: var(--fs-small); }
-.track-title { font-family: var(--font-display); color: var(--ink); display: block; }
-.track-desc { color: var(--ink-3); font-size: var(--fs-small); }
-.track-duration { margin-left: auto; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--fs-small); }
-.music-disclaimer { color: var(--ink-3); font-size: var(--fs-small); line-height: 1.7; max-width: 60ch; }
-.playlist-group { margin-top: 1.2rem; }
-.guest-empty, .guest-migrate { margin: 0.2rem 0 0; color: #9C93A6; font-size: 0.92rem; }
-.guest-remove {
-  margin-left: 0.6rem;
+.music-module .music-btn {
+  min-width: 4.6rem;
+  min-height: 46px;
+  height: auto;
+  width: auto;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  background: #D9D3C8 !important;
+  border: 1px solid #8A8478 !important;
+  border-bottom-width: 3px !important;
+  color: #1A1612 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+.music-module .music-btn:hover { background: #E7E1D6 !important; }
+.music-module .music-btn:active { transform: translateY(2px); }
+.music-module .music-btn-play {
+  background: #F4729B !important;
+  color: #1A0F14 !important;
+  border-color: #9A3A58 !important;
+  flex: 1.2;
+}
+.music-module .music-btn-play:hover { background: #F9AEC7 !important; }
+.music-btn-play .pause-icon,
+.music-keycap-pause { display: none; }
+.music-btn-play[aria-pressed="true"] .play-icon,
+.music-btn-play[aria-pressed="true"] .music-keycap-play { display: none; }
+.music-btn-play[aria-pressed="true"] .pause-icon { display: block; }
+.music-btn-play[aria-pressed="true"] .music-keycap-pause { display: inline; }
+.music-volume {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  color: #E6E0D6;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+.music-volume input {
+  width: 100%;
+  height: 28px;
+  accent-color: #F4729B;
+}
+.music-playlist {
+  background: #3A342E;
+  border: 1px solid #6A6258;
+  border-radius: 12px;
+  padding: 0.85rem 0.75rem 0.7rem;
+  min-width: 0;
+}
+.playlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #E6E0D6;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.55rem;
+}
+.playlist-badge { color: #C4A46A; }
+.music-module .track-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.4rem;
+  padding: 0.5rem 0.6rem;
+  background: #E6DFD2;
+  color: #1A1612;
+  border: 0;
+  border-left: 5px solid #C4A46A;
+  border-radius: 2px 8px 8px 2px;
+  cursor: pointer;
+  clip-path: none;
+  -webkit-clip-path: none;
+  position: relative;
+  z-index: 1;
+  transition: transform 140ms ease-out, background-color 140ms ease-out;
+}
+.music-module .track-item:hover { transform: translateX(3px); background: #F3EEE4; }
+.music-module .track-item.active {
+  transform: translateX(8px);
+  background: #F6E4EA;
+  border-left-color: #F4729B;
+}
+.music-module .track-item.active .track-desc::after {
+  content: " · 在仓中";
+  color: #7A3048;
+}
+.track-number { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #5C564C; font-size: 0.75rem; }
+.music-module .track-title {
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  color: #1A1612;
+  display: block;
+  font-size: 0.98rem;
+}
+.music-module .track-desc { color: #5C564C; font-size: 0.75rem; }
+.music-module .track-duration {
+  margin-left: 0;
+  color: #5C564C;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+.music-disclaimer,
+.music-disclaimer p,
+.works-terms-title {
+  color: #E6E0D6;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  max-width: 62ch;
+}
+.playlist-group { margin-top: 0.9rem; }
+.guest-empty, .guest-migrate { margin: 0.2rem 0 0.4rem; color: #E6E0D6; font-size: 0.9rem; }
+.music-module .guest-remove {
+  margin-left: 0.35rem;
   border: 0;
   background: transparent;
-  color: #A8D8FF;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  color: #1C4A6E;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.72rem;
   cursor: pointer;
+}
+@media (max-width: 760px) {
+  .music-module,
+  .music-module.glass {
+    grid-template-columns: 1fr;
+    grid-template-areas: "deck" "shelf" "note";
+  }
+  .tape-reel { width: 58px; height: 58px; }
+  .tape-hub { left: 19px; top: 19px; width: 20px; height: 20px; }
+  .music-module .music-btn { min-width: 0; flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-reel,
+  .tape-deck.playing .tape-reel,
+  .tape-deck.playing .tape-hub { animation: none !important; }
+  .music-module .track-item,
+  .music-module .track-item:hover,
+  .music-module .track-item.active { transition: none; }
 }
 
 /* ---------- 10. 时间线 / 日志 / 投稿卡片（频道日志，非论坛 feed） ---------- */
@@ -951,6 +1164,10 @@ body::after {
 @media (max-width: 768px) {
   .hero-content { max-width: 100%; }
   .profile-stats { gap: 1.5rem; flex-wrap: wrap; }
-  .music-module { grid-template-columns: 1fr; }
+  .music-module,
+  .music-module.glass {
+    grid-template-columns: 1fr;
+    grid-template-areas: "deck" "shelf" "note";
+  }
   .section + .section::before { left: 1.25rem; right: 1.25rem; }
 }

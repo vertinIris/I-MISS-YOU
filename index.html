@@ -49,7 +49,7 @@
       <link rel="stylesheet" href="css/edge-compat.css">
     <!-- 反 AI 味编辑式设计系统：令牌(refined) + 站点覆盖层(site-v2)，须位于 min.css/edge-compat 之后 -->
     <link rel="stylesheet" href="redesign/refined.css">
-    <link rel="stylesheet" href="css/site-v2.css?v=11.7.6-works">
+    <link rel="stylesheet" href="css/site-v2.css?v=11.7.6-term">
     <!-- P0 UX: Notyf Toast 通知样式（自托管 vendor，SRI 保护） -->
     <link rel="stylesheet" href="vendor/notyf/notyf.min.css"
           integrity="sha384-snpJ3knpH6avB6cP1vPkNdmRzCYaCpom/3TNOyvo189BiogXYXQfXkyYpZ2/xADs"
@@ -506,56 +506,23 @@
             <p class="music-works-entry"><a href="works/index.html">作品集与使用说明</a></p>
         </div>
 
-        <div class="music-module glass reveal">
-            <!-- Player -->
+        <div class="music-module reveal">
             <div class="music-player">
-                <div class="music-visualizer" id="music-visualizer">
-                    <canvas id="viz-canvas"></canvas>
-                </div>
-                <div class="tape-deck" aria-hidden="true">
-                    <div class="tape-reel tape-reel--l"></div>
-                    <div class="tape-reel tape-reel--r"></div>
-                </div>
-                <div class="music-player-info">
-                    <div class="music-now-playing">
-                        <div class="music-disc" id="music-disc">
-                            <svg viewBox="0 0 60 60" fill="none">
-                                <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="0.5" opacity="0.5"/>
-                                <circle cx="30" cy="30" r="20" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="12" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="4" fill="currentColor" opacity="0.6"/>
-                            </svg>
-                        </div>
-                        <div class="music-track-info">
-                            <p class="music-track-name" id="track-name">选择一首曲目</p>
-                            <p class="music-track-meta" id="track-meta">飞行雪绒 · 原创</p>
-                            <p class="music-live" id="music-live" aria-live="polite" aria-atomic="true">未播出</p>
-                        </div>
+                <div class="tape-window">
+                    <div class="tape-deck" aria-hidden="true">
+                        <div class="tape-reel tape-reel--l"><span class="tape-hub"></span></div>
+                        <div class="tape-mesh"></div>
+                        <div class="tape-reel tape-reel--r"><span class="tape-hub"></span></div>
                     </div>
-                    <div class="music-controls">
-                        <button class="music-btn" id="prev-track" type="button" aria-label="上一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-                            </svg>
-                        </button>
-                        <button class="music-btn music-btn-play" id="play-btn" type="button" aria-label="播放" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="play-icon">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="pause-icon" style="display:none">
-                                <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
-                            </svg>
-                        </button>
-                        <button class="music-btn" id="next-track" type="button" aria-label="下一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-                            </svg>
-                        </button>
+                </div>
+                <div class="term-screen">
+                    <p class="term-station">调频 9072</p>
+                    <p class="music-track-name" id="track-name">选择一首曲目</p>
+                    <p class="music-track-meta" id="track-meta">飞行雪绒 · 原创</p>
+                    <p class="music-live" id="music-live" aria-live="polite" aria-atomic="true">未播出</p>
+                    <div class="music-visualizer" id="music-visualizer">
+                        <canvas id="viz-canvas"></canvas>
                     </div>
-                    <label class="music-volume">
-                        <span>音量</span>
-                        <input type="range" id="music-volume" min="0" max="100" value="15" aria-label="音量">
-                    </label>
                     <div class="music-progress">
                         <span class="music-time" id="current-time">0:00</span>
                         <div class="music-progress-bar" id="progress-bar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00">
@@ -564,6 +531,29 @@
                         <span class="music-time" id="total-time">--:--</span>
                     </div>
                 </div>
+                <div class="music-controls">
+                    <button class="music-btn" id="prev-track" type="button" aria-label="上一首">
+                        <span class="music-keycap">上一首</span>
+                    </button>
+                    <button class="music-btn music-btn-play" id="play-btn" type="button" aria-label="播放" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" class="play-icon" aria-hidden="true">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" class="pause-icon" aria-hidden="true">
+                            <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+                        </svg>
+                        <span class="music-keycap music-keycap-play">播放</span>
+                        <span class="music-keycap music-keycap-pause">暂停</span>
+                    </button>
+                    <button class="music-btn" id="next-track" type="button" aria-label="下一首">
+                        <span class="music-keycap">下一首</span>
+                    </button>
+                </div>
+                <label class="music-volume">
+                    <span>音量</span>
+                    <input type="range" id="music-volume" min="0" max="100" value="15" aria-label="音量">
+                </label>
+                <div id="music-disc" class="music-disc" hidden></div>
             </div>
 
             <!-- Track List -->
