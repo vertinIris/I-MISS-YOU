@@ -829,101 +829,13 @@ body.forum-page .donate-fab { opacity: 1 !important; }
   border-radius: 2px !important;
 }
 
-html.archive-orbit-active .archive-orbit-stage {
-  perspective: none !important;
-  perspective-origin: 50% 38% !important;
-  border-radius: 6px !important;
-  border: 1px solid rgba(168, 196, 240, 0.22) !important;
-  background: linear-gradient(180deg, rgba(18, 24, 44, 0.55) 0%, rgba(8, 10, 18, 0.92) 55%, rgba(6, 8, 14, 0.98) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -40px 80px rgba(0, 0, 0, 0.45), 0 28px 60px -28px rgba(0, 0, 0, 0.65) !important;
-  overflow: hidden !important;
-}
-html.archive-orbit-active .archive-orbit-ring {
-  transform: none !important;
-  transform-style: preserve-3d !important;
-}
-html.archive-orbit-active .archive-orbit-stage::after {
-  content: "SPECIMEN · 标本柜" !important;
-  position: absolute !important;
-  left: 50% !important;
-  bottom: 10px !important;
-  transform: translateX(-50%) !important;
-  font-family: var(--font-mono, monospace) !important;
-  font-size: 0.62rem !important;
-  letter-spacing: 0.28em !important;
-  color: rgba(168, 196, 240, 0.55) !important;
-  pointer-events: none !important;
-  z-index: 3 !important;
-}
-
 /* —— 2026-11-14b：标本铭牌（反霓虹描边同质卡） —— */
-html.archive-orbit-active .archive-orbit-stage {
-  background:
-    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(232, 197, 106, 0.08), transparent 55%),
-    linear-gradient(180deg, #141820 0%, #0a0c12 42%, #06070c 100%) !important;
-  border: 1px solid rgba(180, 160, 120, 0.22) !important;
-  border-radius: 2px !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
-    inset 0 -80px 100px -40px rgba(0, 0, 0, 0.7),
-    0 40px 80px -40px rgba(0, 0, 0, 0.8) !important;
-}
-html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 6px !important;
-  padding: 16px 14px 14px !important;
-  border-radius: 1px !important;
-  border: 1px solid rgba(210, 190, 150, 0.28) !important;
-  border-top: 2px solid #E8C56A !important;
-  background:
-    linear-gradient(165deg, #1c1a16 0%, #12110e 55%, #0c0b09 100%) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-}
-html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card::before,
-html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card::after {
-  display: none !important;
-  content: none !important;
-  box-shadow: none !important;
-}
 .character-archive-cat {
   font-family: var(--font-mono, "IBM Plex Mono", monospace);
   font-size: 0.58rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.06em;
   color: rgba(210, 190, 150, 0.7);
   order: -1;
-}
-html.archive-orbit-active .character-archive-icon {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 1px !important;
-  background: rgba(109, 143, 214, 0.16) !important;
-  border: 1px solid rgba(168, 196, 240, 0.45) !important;
-  box-shadow: none !important;
-}
-html.archive-orbit-active .character-archive-name {
-  font-family: "Noto Serif SC", "Songti SC", serif !important;
-  font-size: 1.15rem !important;
-  letter-spacing: 0.14em !important;
-  font-weight: 600 !important;
-  color: #f2ebe0 !important;
-  text-shadow: none !important;
-}
-html.archive-orbit-active .character-archive-alias {
-  font-family: var(--font-mono, monospace) !important;
-  font-size: 0.68rem !important;
-  letter-spacing: 0.06em !important;
-  color: #A8C4F0 !important;
-  opacity: 0.95 !important;
-}
-html.archive-orbit-active .archive-orbit-stage::after {
-  content: none !important;
-  letter-spacing: 0.2em !important;
-  color: rgba(210, 190, 150, 0.45) !important;
 }
 
 /* —— 卷宗抽屉（HTML spine + dossier） —— */
@@ -1076,56 +988,6 @@ body.forum-page {
 }
 
 /* ---------- 标本柜：隔板 + 可读铭牌，不再把后排缩没 ---------- */
-html.archive-cabinet .archive-orbit-stage {
-  min-height: 0 !important;
-  height: auto !important;
-  perspective: none !important;
-  padding: 18px 16px 22px !important;
-  background:
-    linear-gradient(#6a5a3a, #6a5a3a) 6% 46% / 88% 8px no-repeat,
-    linear-gradient(#6a5a3a, #6a5a3a) 6% 92% / 88% 8px no-repeat,
-    linear-gradient(180deg, #121a2b 0%, #0E1420 100%) !important;
-  border: 1px solid rgba(232, 197, 106, 0.35) !important;
-  border-radius: 4px !important;
-  box-shadow: inset 0 0 0 8px rgba(18, 22, 32, 0.65) !important;
-}
-html.archive-cabinet .archive-orbit-ring {
-  position: relative !important;
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 28px 12px !important;
-  transform: none !important;
-  width: 100% !important;
-  height: auto !important;
-  inset: auto !important;
-}
-html.archive-cabinet .archive-float.is-cabinet-item {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  width: auto !important;
-  transform: none !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
-html.archive-cabinet .archive-float.is-cabinet-item:nth-child(n + 5) {
-  transform: none !important;
-}
-html.archive-cabinet .character-archive-card {
-  min-height: 148px;
-  background: linear-gradient(180deg, #1c2436, #121826) !important;
-  border: 1px solid rgba(232, 197, 106, 0.45) !important;
-  border-radius: 2px !important;
-  box-shadow: none !important;
-}
-html.archive-cabinet .character-archive-line,
-html.archive-cabinet .character-archive-cta {
-  display: block !important;
-}
-html.archive-cabinet .character-archive-cat {
-  color: #E8C56A !important;
-  letter-spacing: 0.08em;
-}
 
 /* ---------- 卷宗：厚书脊，标题靠左 ---------- */
 #worldview .section-header,
@@ -1294,6 +1156,7 @@ button[data-action="submit-post"] {
   transform: none !important;
   opacity: 1 !important;
   filter: none !important;
+  animation: none !important;
 }
 .archive-cabinet .character-archive-card {
   display: flex !important;

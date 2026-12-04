@@ -409,16 +409,6 @@
     color: #ffffff;
   }
 
-  html.archive-orbit-active .archive-float.is-orbit-item .character-archive-card {
-    background: rgba(14, 21, 36, 0.92);
-    border-color: rgba(168, 196, 240, 0.20);
-    box-shadow: 0 0 0 1px rgba(168, 196, 240, 0.14);
-  }
-
-  html.archive-orbit-active .archive-album-shelf {
-    background: radial-gradient(ellipse 60% 40% at 50% 100%, rgba(201, 162, 39, 0.12), transparent 70%);
-  }
-
   /* —— 主站签名组件里仅依赖 color-mix 的装饰 —— */
   .sn-envelope {
     background: linear-gradient(180deg, rgba(255, 182, 217, 0.12), rgba(240, 244, 255, 0.06));

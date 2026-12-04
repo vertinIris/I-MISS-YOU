@@ -63,11 +63,6 @@
 }
 
 /* 角色色：仅爱弥斯档案保留粉点缀，不污染全局令牌 */
-.character-archive-card.is-featured,
-.archive-float--featured {
-    --aimisi-pink: var(--color-rose);
-    --char: var(--color-rose);
-}
 
 /* ---------- W1 · 三层景深背景（远景星点/星轨 · 中景档案室 vignette · 近景实底留给内容） ----------
    蓝金学院调；禁止粉星云铺底（粉仅角色卡局部 --char） */
@@ -736,88 +731,7 @@ body.forum-page .donate-btn-primary {
 }
 
 /* ---------- B4 / W1–W2 · 展柜光池 + 倾斜环深度光 / 爱弥斯点缀不染整区 ---------- */
-.archive-orbit-stage {
-    perspective: none;
-    width: min(980px, 100%);
-    height: auto;
-}
-
-.archive-orbit-stage::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 6%;
-    width: min(640px, 88%);
-    height: 72px;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse, color-mix(in srgb, var(--stf-brand, #6d8fd6) 32%, transparent), rgba(232, 197, 106, 0.06) 42%, transparent 72%);
-    filter: blur(12px);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.archive-orbit-stage::after {
-    content: "";
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 4%;
-    height: 2px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-blue-light) 35%, transparent), rgba(232, 197, 106, 0.2), color-mix(in srgb, var(--color-blue-light) 35%, transparent), transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--stf-brand, #6d8fd6) 20%, transparent);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.archive-orbit-ring {
-    transform: none;
-    transform-origin: 50% 52%;
-    transition: none;
-}
-
-.archive-orbit-ring.is-paused {
-    transform: none;
-}
-
-.archive-orbit-ring .archive-float.is-orbit-item {
-    transition: filter 0.35s ease, opacity 0.35s ease;
-}
-
-.archive-orbit-ring .archive-float.is-orbit-item .character-archive-card {
-    border-radius: 12px;
-    box-shadow:
-        0 14px 32px color-mix(in srgb, black 42%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
-}
-
-.archive-orbit-ring.is-paused .archive-float.is-orbit-item {
-    filter: brightness(0.96);
-}
-
-.character-archive-card.is-featured {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-rose) 10%, transparent), color-mix(in srgb, var(--color-white) 3.5%, transparent));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-rose) 14%, transparent), 0 16px 40px color-mix(in srgb, var(--color-rose) 8%, transparent);
-}
-
-.character-archive-card.is-featured::before {
-    content: none;
-    animation: none;
-}
-
-.card-featured-ribbon {
-    background: var(--color-rose);
-    box-shadow: 0 6px 14px color-mix(in srgb, var(--color-rose) 22%, transparent);
-}
-
-.archive-orbit-ring .archive-float--featured .character-archive-card.is-featured::before {
-    inset: -18px;
-    opacity: 0.35;
-}
 /* 环上其余卡不用粉晕 */
-.archive-orbit-ring .archive-float:not(.archive-float--featured) .character-archive-card::before {
-    display: none !important;
-}
 
 /* ---------- B6 · 聊天 / 焦点 / reduced-motion ---------- */
 .stf-chat-card {
@@ -940,22 +854,6 @@ body.stf-chat-expanded-open::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .forum-hero-title,
-    .stf-tuner-led,
-    .stf-tuner-compact-led,
-    .character-archive-card.is-featured::before,
-    .archive-float--featured,
-    .forum-entry-ribbon,
-    .stf-dial-input.is-locked,
-    .stf-tuner.is-expanded .stf-dial {
-        animation: none !important;
-    }
-
-    .archive-orbit-ring,
-    .archive-orbit-ring.is-paused {
-        transform: none !important;
-        transition: none !important;
-    }
 
     .stf-card,
     .stf-card-inner,
