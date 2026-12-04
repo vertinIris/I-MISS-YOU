@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T12:17:05.783Z",
+  "generatedAt": "2026-12-04T13:35:14.558Z",
   "stage": "phase-2",
   "bundles": {
     "main": {
@@ -8,7 +8,7 @@
       "dstSize": 253062,
       "ratio": "47.3",
       "saved": "52.7",
-      "sri": "sha384-BHGKpBVCpArgrOgCr8eJCGLvFdIe+IXO5ik0wl3A0stJkXToDYiRkOZ3jxvqeko6",
+      "sri": "sha384-GPR6772gG+UaNV71culN6k8jJ5s4u2a2w3FQbF+fvSStStCYqrV9GVskmHrKHUhp",
       "mapGenerated": true
     },
     "forum": {

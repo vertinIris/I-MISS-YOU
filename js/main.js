@@ -4429,7 +4429,7 @@
         archive: ArchiveAPI,
         sync: SyncAPI,
         user: UserAPI,
-        version: 'v11.7.6'
+        version: 'v11.7.7'
     };
 })();
 
