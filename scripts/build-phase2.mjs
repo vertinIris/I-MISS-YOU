@@ -40,6 +40,7 @@ const MAIN_JS = [
   'js/modal-a11y.js',
   'js/app-toast.js',
   'js/signature-utils.js',
+  'js/music-space.js',
   'js/main.js',
   'js/donation.js',
   // 'js/sw-register.js', // v11.5: index.html 单独加载，避免 bundle 内重复注册
@@ -122,7 +123,7 @@ const RESERVED_GLOBALS = [
   'applyRealtimeCommentEvent','ensureProfileExists','reconcileCommentThread',
   'reconcileCommunityGrid','syncAllPostCommentCounts','manualRefreshAll',
   'toggleBookmark','openDonationModal','closeDonationModal','stripeCheckout',
-  'FlyingEdelweissDonate','forumSupabase','StarTorchForum',
+  'FlyingEdelweissDonate','forumSupabase','StarTorchForum','FxreMusic',
   '__SNOW_SIG__',
 ];
 

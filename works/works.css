@@ -1,0 +1,91 @@
+/* 飞行雪绒作品集 — 电台日志，不是另一套皮肤。
+   颜色跟主站：玫瑰 #F4729B，冰蓝 #A8D8FF，夜色纸 #120E16。 */
+
+.works-page {
+  background: #120E16;
+  color: #D9D2DE;
+}
+
+.works-top {
+  width: min(800px, 100%);
+  margin-inline: auto;
+  padding: clamp(4.5rem, 10vw, 7rem) clamp(1.25rem, 4vw, 1.5rem) 0;
+}
+
+.works-back {
+  display: inline-block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: #A8D8FF;
+  border-bottom: 1px solid rgba(168, 216, 255, 0.45);
+}
+
+.works-back:hover { color: #F7F3F7; }
+
+.works-freq {
+  margin: 1.6rem 0 0.55rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: clamp(2.6rem, 8vw, 4.2rem);
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  color: #A8D8FF;
+}
+
+.works-freq span {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: #9C93A6;
+}
+
+.works-page h1 {
+  margin: 0;
+  font-family: "Fraunces", "Noto Serif SC", "Songti SC", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #F7F3F7;
+}
+
+.works-rule {
+  width: 4.5rem;
+  height: 2px;
+  margin: 1.05rem 0 1rem;
+  border: 0;
+  background: #F4729B;
+}
+
+.works-lead {
+  max-width: 38rem;
+  margin: 0;
+  color: #9C93A6;
+  line-height: 1.7;
+}
+
+.works-page #works-player.section {
+  padding-top: clamp(2rem, 5vw, 3rem);
+}
+
+.works-terms-title {
+  margin: 0 0 0.55rem;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: #F7F3F7;
+}
+
+.works-page .music-disclaimer {
+  max-width: none;
+}
+
+@media (max-width: 640px) {
+  .works-top { padding-top: 5.2rem; }
+  .works-freq { font-size: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-page .music-disc.playing svg { animation: none; }
+}

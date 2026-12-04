@@ -82,6 +82,8 @@ body::after {
 .btn-music:focus-visible,
 .account-submit:focus-visible,
 .music-btn:focus-visible,
+.music-works-entry a:focus-visible,
+.works-back:focus-visible,
 .track-item:focus-visible,
 .music-progress-bar:focus-visible,
 .music-volume input:focus-visible {
@@ -292,11 +294,23 @@ body::after {
 .stat-label { color: var(--ink-3); font-size: var(--fs-small); }
 
 /* ---------- 9. 音乐模块（编辑式玻璃） ---------- */
-.music-module { padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 2rem; }
-.music-player { display: grid; gap: 1.5rem; }
-.music-visualizer { height: 120px; border-radius: var(--r-md); overflow: hidden; background: var(--surface); border: 1px solid var(--rule); }
-#viz-canvas { width: 100%; height: 100%; display: block; }
-.tape-deck { display: none !important; }
+.music-module { padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 2rem; overflow: visible; position: relative; z-index: 2; }
+.music-works-entry { margin-top: 0.9rem; }
+.music-works-entry a {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: #F4729B;
+  border-bottom: 1px solid rgba(244, 114, 155, 0.55);
+}
+.music-works-entry a:hover { color: #F9AEC7; }
+.music-player { display: grid; gap: 1.5rem; position: relative; z-index: 1; }
+.music-visualizer { height: 120px; border-radius: var(--r-md); overflow: hidden; background: var(--surface); border: 1px solid var(--rule); position: relative; z-index: 0; }
+#viz-canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+.tape-deck { display: none !important; pointer-events: none; }
+.music-player-info,
+.music-playlist,
+.music-controls,
+.track-item { position: relative; z-index: 1; }
 .music-now-playing { display: flex; align-items: center; gap: 1rem; }
 .music-disc {
   width: 64px; height: 64px; border-radius: 50%;
@@ -315,6 +329,9 @@ body::after {
 }
 .music-btn:hover { border-color: var(--rose) !important; transform: translateY(-1px); }
 .music-btn-play { background: var(--rose) !important; color: var(--paper) !important; border-color: var(--rose) !important; }
+.music-btn-play .pause-icon { display: none; }
+.music-btn-play[aria-pressed="true"] .play-icon { display: none; }
+.music-btn-play[aria-pressed="true"] .pause-icon { display: block; }
 .music-live {
   margin: 0.35rem 0 0;
   font-family: var(--font-mono);
