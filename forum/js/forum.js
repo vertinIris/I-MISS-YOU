@@ -257,8 +257,8 @@
         if (trigger) {
             var user = currentUser();
             trigger.textContent = user
-                ? (user.name + '，说点什么…')
-                : '说点什么，或分享你的鸣潮同人…';
+                ? (user.name + '，写下要张贴的标题')
+                : '写下要张贴的标题';
         }
         updateStaffBar();
         /* 登录后补上隐藏按钮；登出后移除 */
@@ -281,7 +281,7 @@
         if (roleEl && on) {
             var u = currentUser();
             var role = (u && u.role) || 'admin';
-            roleEl.textContent = role === 'moderator' ? '版主模式' : '管理员模式';
+            roleEl.textContent = role === 'moderator' ? '值班 · 版主' : '值班 · 档案处';
         }
     }
 
@@ -2272,126 +2272,8 @@
         updateSignal();
     }
 
-    /* ============ 角色档案：倾斜 3D 竖环（billboard）/ 移动端横向 snap ============ */
     function initArchiveOrbit() {
-        var grid = document.getElementById('archive-album-grid');
-        var orbit = document.getElementById('archive-orbit');
-        var ring = document.getElementById('archive-orbit-ring');
-        if (!grid || !orbit || !ring) return;
-
-        var mq = window.matchMedia
-            ? window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)')
-            : null;
-        var cards = Array.prototype.slice.call(grid.querySelectorAll('.archive-float'));
-        if (!cards.length) return;
-
-        var paused = false;
-        var rafId = 0;
-        var baseAngle = 0;
-        var DEG_PER_MS = 360 / 58000;
-
-        function layoutMetrics() {
-            var w = orbit.clientWidth || 720;
-            /* W2 重标定：倾斜后半径略增、yLift 上移，避免卡片挤中 */
-            /* 标本柜：半径略大、前后景差更开，避免「框内贴片」 */
-            var radius = Math.min(380, Math.max(250, Math.floor(w * 0.4)));
-            return { radius: radius, yLift: -28 };
-        }
-
-        function paint(angleDeg) {
-            var n = cards.length;
-            var m = layoutMetrics();
-            var step = 360 / n;
-            cards.forEach(function (card, i) {
-                var a = (angleDeg + step * i) * Math.PI / 180;
-                /* XZ 绕 Y 公转；卡片本身不 rotateY → 始终正面朝向镜头（billboard） */
-                var x = Math.sin(a) * m.radius;
-                var z = Math.cos(a) * m.radius;
-                var depth = (z + m.radius) / (2 * m.radius);
-                var scale = 0.68 + depth * 0.4;
-                var opacity = 0.32 + depth * 0.68;
-                var bright = 0.52 + depth * 0.55;
-                card.style.transform =
-                    'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px,' + m.yLift + 'px,' + z.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
-                card.style.zIndex = String(100 + Math.round(depth * 100));
-                card.style.opacity = String(opacity.toFixed(3));
-                card.style.filter = 'brightness(' + bright.toFixed(3) + ')';
-                card.classList.add('is-orbit-item');
-            });
-        }
-
-        function loop(ts) {
-            if (!document.documentElement.classList.contains('archive-orbit-active')) {
-                rafId = 0;
-                return;
-            }
-            var last = loop._last || ts;
-            var dt = Math.min(48, ts - last);
-            loop._last = ts;
-            if (!paused) baseAngle = (baseAngle + DEG_PER_MS * dt) % 360;
-            paint(baseAngle);
-            rafId = requestAnimationFrame(loop);
-        }
-
-        function startLoop() {
-            if (rafId) return;
-            loop._last = 0;
-            rafId = requestAnimationFrame(loop);
-        }
-
-        function stopLoop() {
-            if (rafId) cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
-
-        function enableOrbit(on) {
-            orbit.hidden = !on;
-            grid.classList.toggle('is-orbit-source', !!on);
-            document.documentElement.classList.toggle('archive-orbit-active', !!on);
-            if (on) {
-                cards.forEach(function (card) { ring.appendChild(card); });
-                paint(baseAngle);
-                startLoop();
-            } else {
-                stopLoop();
-                cards.forEach(function (card) {
-                    card.classList.remove('is-orbit-item');
-                    card.style.removeProperty('transform');
-                    card.style.removeProperty('z-index');
-                    card.style.removeProperty('opacity');
-                    card.style.removeProperty('filter');
-                    grid.appendChild(card);
-                });
-            }
-        }
-
-        function sync() {
-            enableOrbit(!!(mq && mq.matches));
-        }
-
-        sync();
-        if (mq) {
-            if (mq.addEventListener) mq.addEventListener('change', sync);
-            else if (mq.addListener) mq.addListener(sync);
-        }
-        window.addEventListener('resize', function () {
-            if (document.documentElement.classList.contains('archive-orbit-active')) paint(baseAngle);
-        }, { passive: true });
-
-        function setPaused(v) {
-            paused = !!v;
-            ring.classList.toggle('is-paused', paused);
-        }
-        ring.addEventListener('mouseenter', function () { setPaused(true); });
-        ring.addEventListener('mouseleave', function () { setPaused(false); });
-        ring.addEventListener('focusin', function () { setPaused(true); });
-        ring.addEventListener('focusout', function () {
-            if (!ring.contains(document.activeElement)) setPaused(false);
-        });
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) stopLoop();
-            else if (document.documentElement.classList.contains('archive-orbit-active')) startLoop();
-        });
+        return;
     }
 
     /* ============ 地址 / realm：顶栏自选 + 与主站 SnowRealm 双向同步 ============ */

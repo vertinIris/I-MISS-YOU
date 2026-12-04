@@ -41,8 +41,8 @@
     <link rel="stylesheet" href="../dist/css/forum.min.css?v=11.7.6-plaque">
       <!-- Edge/legacy Chromium 兼容层：必须在 min.css 之后，@supports 能力检测自动启用 -->
       <link rel="stylesheet" href="../css/edge-compat.css">
-      <!-- 重设计覆盖样式：左固定筛选栏 / 夜电台尾页 / 音乐播放器（在既有样式之后加载） -->
-      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-plaque">
+      <!-- 重设计覆盖样式：左固定筛选栏 / 档案处尾页（在既有样式之后加载） -->
+      <link rel="stylesheet" href="../css/forum-redesign.css?v=11.7.6-shelf">
       <!-- 档案柜视觉：forum-visual 需与 redesign 同破缓存 -->
     <!-- P0 UX: Notyf Toast 通知样式（自托管 vendor，SRI 保护） -->
     <link rel="stylesheet" href="../vendor/notyf/notyf.min.css"
@@ -167,7 +167,6 @@
     <section class="forum-section forum-section--overview">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">SECTIONS</span>
                 <h2 class="section-title">功能区导览</h2>
                 <p class="section-desc">从一个入口，走到鸣潮的每一个角落</p>
             </div>
@@ -240,7 +239,6 @@
     <section class="forum-section forum-section--core" id="stf-community">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">BULLETIN</span>
                 <h2 class="section-title">布告栏</h2>
                 <p class="section-desc">学院研讨钉板 · 邮戳式帖笺 · 筛选 / 置顶 / 楼中楼 · 夜电台叙事请回飞行雪绒</p>
             </div>
@@ -288,8 +286,8 @@
                     </div>
 
                     <div class="stf-staff-bar" id="stf-staff-bar" hidden role="status">
-                        <span class="stf-staff-badge" id="stf-staff-role">管理员模式</span>
-                        <span class="stf-staff-hint">帖子/评论右下角可「隐藏」；写操作由云端 RLS 校验。</span>
+                        <span class="stf-staff-badge" id="stf-staff-role">值班 · 档案处</span>
+                        <span class="stf-staff-hint">帖子和评论右下角可以藏起。能不能写，由云端权限决定。</span>
                     </div>
 
                     <!-- 常驻 Quick Composer：抽屉造型（T6 把手）· 默认收起仅显示一行输入 -->
@@ -297,7 +295,7 @@
                         <span class="sig-drawer__handle" aria-hidden="true"></span>
                         <div class="stf-composer__input-row">
                             <input type="text" class="stf-composer__input" id="stf-qc-title"
-                                   placeholder="分享你的鸣潮同人思考、作品或话题…"
+                                   placeholder="写下要张贴的标题"
                                    aria-label="新帖标题，点击展开完整编辑器">
                             <button type="button" class="btn-primary stf-composer__expand" id="stf-qc-expand"
                                     aria-expanded="false" aria-controls="stf-qc-fields" title="展开完整编辑器">
@@ -338,7 +336,7 @@
                                 <span class="stf-composer__counter"><span id="stf-qc-count">0</span> / 4000</span>
                                 <div class="stf-composer__btns">
                                     <button type="button" class="btn-ghost" id="stf-qc-cancel">收起</button>
-                                    <button type="button" class="btn-primary" id="stf-qc-submit">发布新帖</button>
+                                    <button type="button" class="btn-primary" id="stf-qc-submit">张贴布告</button>
                                 </div>
                             </div>
                         </div>
@@ -376,7 +374,7 @@
                     <div class="stf-composer" id="stf-composer">
                         <button type="button" class="stf-composer-trigger" id="stf-composer-trigger" aria-expanded="false" aria-controls="stf-composer-form">
                             <span class="stf-composer-avatar" aria-hidden="true">✎</span>
-                            <span class="stf-composer-placeholder">说点什么，或分享你的鸣潮同人…</span>
+                            <span class="stf-composer-placeholder">正文写在这张稿纸上。</span>
                             <span class="stf-composer-hint">发帖</span>
                         </button>
                         <form class="stf-composer-form" id="stf-composer-form" hidden>
@@ -510,7 +508,8 @@
                             </span>
                             <span class="stf-chat-entry-body">
                                 <b>公共频段</b>
-                                <span>瞬时信号 · 次要入口</span>
+                                <span class="stf-chat-entry-line">瞬时信号</span>
+                                <span class="stf-chat-entry-line">次要入口</span>
                             </span>
                             <span class="stf-chat-entry-status" role="status" aria-live="polite">
                                 <span class="stf-chat-dot" id="stf-chat-dot"></span>
@@ -520,13 +519,14 @@
                         <div class="stf-chat-panel" id="stf-chat-panel" hidden>
                             <div class="stf-chat-card" id="stf-chat-card">
                                 <div class="stf-chat-header">
-                                    <span class="stf-chat-online" id="stf-chat-online">星域公共频道</span>
-                                    <span class="stf-aside-meta" id="stf-stat-online" hidden>0</span>
+                                    <span class="stf-chat-online" id="stf-chat-online">此刻在线</span>
+                                    <span class="stf-aside-meta" id="stf-stat-online" hidden></span>
                                     <div class="stf-chat-header-actions">
-                                        <button type="button" class="stf-chat-expand" id="stf-chat-expand" aria-expanded="false" title="放大聊天面板">放大</button>
+                                        <button type="button" class="stf-chat-expand" id="stf-chat-expand" aria-expanded="false" title="放大记录">放大记录</button>
                                     </div>
                                 </div>
-                                <div class="stf-chat-messages" id="stf-chat-messages" role="log" aria-live="polite" aria-atomic="false" aria-label="聊天消息"></div>
+                                <p class="stf-chat-log-note">下面是频段记录。写过字的人，此刻不一定还在。</p>
+                                <div class="stf-chat-messages" id="stf-chat-messages" role="log" aria-live="polite" aria-atomic="false" aria-label="频段记录"></div>
                                 <div class="stf-chat-typing" id="stf-chat-typing" aria-live="polite" hidden></div>
                                 <form class="stf-chat-form" id="stf-chat-form">
                                     <input type="text" class="stf-chat-input" id="stf-chat-input" placeholder="瞬时信号，Enter 发送…" maxlength="200" autocomplete="off" aria-label="聊天消息">
@@ -536,6 +536,22 @@
                             </div>
                         </div>
                     </div>
+
+                    <section class="stf-aside-card stf-letters" id="stf-letters" aria-labelledby="stf-letters-title">
+                        <h3 id="stf-letters-title">私人信笺</h3>
+                        <p class="stf-letters-note">只在登录的两个人之间。没有通讯录，也不显示空的人数。</p>
+                        <p class="stf-letters-status" id="stf-letters-status" role="status">打开信笺柜…</p>
+                        <form id="stf-letters-form" hidden>
+                            <label>对方的显示名
+                                <input type="text" id="stf-letter-to" maxlength="40" autocomplete="nickname" required>
+                            </label>
+                            <label>信
+                                <textarea id="stf-letter-body" maxlength="2000" required rows="4"></textarea>
+                            </label>
+                            <button type="submit">寄出</button>
+                        </form>
+                        <ul class="stf-letters-list" id="stf-letters-list"></ul>
+                    </section>
                 </aside>
             </div>
         </div>
@@ -545,27 +561,18 @@
     <section class="forum-section" id="characters-archive">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">ARCHIVE</span>
                 <h2 class="section-title">星炬学院档案库</h2>
                 <p class="section-desc">标本柜式查阅 · 官方 / 同人共识 / 本站原创分层 · 宇宙规则请回「世界观」· 夜电台叙事在飞行雪绒</p>
                 <!-- 设定：走廊里三十七人擦肩无人转头；连点满 37 触发彩蛋，勿作导航 -->
                 <button type="button" class="stf-corridor-mark" id="stf-corridor-mark" title="走廊回声" aria-label="走廊计数彩蛋">走廊 · 三十七</button>
             </div>
 
-            <div class="archive-album">
-                <div class="archive-album-shelf" aria-hidden="true"></div>
+            <div class="archive-cabinet" id="archive-cabinet" aria-label="档案隔板">
+                <div class="archive-lamp" aria-hidden="true"></div>
+                <div class="archive-shelf archive-shelf--four" id="archive-album-grid">
 
-                <div class="archive-orbit" id="archive-orbit" aria-label="角色卡片环">
-                    <div class="archive-orbit-stage" id="archive-orbit-stage">
-                        <div class="archive-orbit-ring" id="archive-orbit-ring"></div>
-                    </div>
-                </div>
-
-                <div class="archive-album-grid" id="archive-album-grid">
-
-                    <!-- 爱弥斯：栅格内强调（span 宽列），不破坏响应式 -->
-                    <div class="archive-float archive-float--featured">
-                        <a class="character-archive-card is-featured" href="../characters/aimisi/index.html" style="--char: var(--aimisi-pink);" data-cat="STF-01">
+                    <div class="archive-float">
+                        <a class="character-archive-card" href="../characters/aimisi/index.html" style="--char: #F4729B;" data-cat="STF-01">
                             <span class="character-archive-cat" aria-hidden="true">STF-01</span>
                             <span class="character-archive-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -598,7 +605,8 @@
                             </span>
                             <span class="character-archive-name">达妮娅</span>
                             <span class="character-archive-alias">泡泡与虚质</span>
-                            <span class="character-archive-line">星炬学院学生，热熔音感仪共鸣者，已确认失踪，未对学院构成威胁。</span>
+                            <span class="character-archive-tier">项目原创</span>
+                            <span class="character-archive-line">虚质科学部学生，热熔音感仪共鸣者。项目原创：登记为失踪，未对学院构成直接威胁。</span>
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
@@ -615,7 +623,8 @@
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
-
+                </div>
+                <div class="archive-shelf archive-shelf--three">
                     <div class="archive-float">
                         <a class="character-archive-card" href="../characters/linne/index.html" style="--char: var(--linne-purple);" data-cat="STF-05">
                             <span class="character-archive-cat" aria-hidden="true">STF-05</span>
@@ -654,8 +663,8 @@
                             <span class="character-archive-cta">查阅档案 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#ic-stf-chevron-right"/></svg></span>
                         </a>
                     </div>
-
                 </div>
+                <p class="archive-cabinet-foot">档案柜</p>
             </div>
         </div>
     </section>
@@ -663,7 +672,6 @@
     <section class="forum-section" id="worldview">
         <div class="forum-section-inner">
             <div class="section-header reveal">
-                <span class="section-label">LORE</span>
                 <h2 class="section-title">世界观考据</h2>
                 <p class="section-desc">卷宗抽屉 · 只收宇宙规则与地理势力 · 角色履历归档案柜 · 同人长帖归布告栏 · 不与雪绒频道镜像</p>
             </div>
@@ -671,9 +679,8 @@
                 资料层级：<span class="lore-tier lore-tier-official">官方</span>
                 <span class="lore-tier lore-tier-fanon">同人共识</span>
                 <span class="lore-tier lore-tier-orig">项目原创</span>
-                · 结构总图与落位表见 <a href="../docs/WORLDVIEW.md">docs/WORLDVIEW.md §〇</a>
-                · 术语机读 <a href="../docs/worldview-glossary.json">worldview-glossary.json</a>
-                · 顶栏地址 = SnowRealm（与飞行雪绒频道同源）
+                · 落位表在 <a href="../docs/WORLDVIEW.md">总典目录</a>
+                · 术语表在 <a href="../docs/worldview-glossary.json">词条册</a>
             </p>
 
             <div class="lore-group reveal" aria-labelledby="lore-group-cosmos">
@@ -838,7 +845,7 @@
         <div class="stf-modal-backdrop" data-close></div>
         <div class="stf-modal-panel glass">
             <div class="stf-modal-header">
-                <h3>在讨论区发帖</h3>
+                <h3>张贴布告</h3>
                 <button type="button" class="stf-modal-close" data-close aria-label="关闭">×</button>
             </div>
             <form class="stf-submit-form">
@@ -912,7 +919,7 @@
                     <div class="stf-upload-preview" id="stf-submit-upload-preview" hidden></div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn-primary magnetic"><span>发布帖子</span></button>
+                    <button type="submit" class="btn-primary magnetic"><span>张贴布告</span></button>
                     <button type="button" class="btn-ghost magnetic" data-close><span>取消</span></button>
                     <span class="stf-draft-hint" id="stf-submit-draft" aria-live="polite"></span>
                 </div>
@@ -998,62 +1005,16 @@
     </main>
 
     <!-- ============ Footer: Ft1 Archive-Card + Dewey-Decimal-Code ============ -->
-    <!-- 音乐空间：移植主站夜电台播放器（大版本更新前的尾页元素） -->
-    <section class="section" id="music">
-        <div class="section-header reveal">
-            <span class="section-label">MUSIC</span>
-            <h2 class="section-title">飞行雪绒的音乐空间</h2>
-            <p class="section-desc">原创环境音 · 用旋律编织星炬学院的夜晚</p>
+    <!-- 收听桥：学院不设夜电台主舞台。空 src 播放器已撤，听曲子回主站。 -->
+    <section class="section stf-listen" id="stf-listen" aria-labelledby="stf-listen-title">
+        <div class="section-header">
+            <span class="section-label">收听</span>
+            <h2 class="section-title" id="stf-listen-title">曲子在主站夜电台</h2>
+            <p class="section-desc">这里是档案处，不放空的播放台。要听飞行雪绒今晚的合成曲，从下面这条回去。</p>
         </div>
-        <div class="music-module glass reveal">
-            <div class="music-player">
-                <div class="music-visualizer" id="music-visualizer">
-                    <canvas id="viz-canvas"></canvas>
-                </div>
-                <div class="tape-deck" id="tape-deck" aria-hidden="true">
-                    <div class="tape-reel tape-reel--l"></div>
-                    <div class="tape-reel tape-reel--r"></div>
-                </div>
-                <div class="music-player-info">
-                    <div class="music-now-playing">
-                        <div class="music-disc" id="music-disc">
-                            <svg viewBox="0 0 60 60" fill="none">
-                                <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="0.5" opacity="0.5"/>
-                                <circle cx="30" cy="30" r="20" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="12" stroke="currentColor" stroke-width="0.3" opacity="0.3"/>
-                                <circle cx="30" cy="30" r="4" fill="currentColor" opacity="0.6"/>
-                            </svg>
-                        </div>
-                        <div class="music-track-info">
-                            <p class="music-track-name" id="track-name">选择一首曲目</p>
-                            <p class="music-track-meta" id="track-meta">飞行雪绒 · 原创</p>
-                        </div>
-                    </div>
-                    <div class="music-controls">
-                        <button class="music-btn" id="prev-track" aria-label="上一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                        </button>
-                        <button class="music-btn music-btn-play" id="play-btn" aria-label="播放">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="play-icon"><path d="M8 5v14l11-7z"/></svg>
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" class="pause-icon"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-                        </button>
-                        <button class="music-btn" id="next-track" aria-label="下一首">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                        </button>
-                    </div>
-                    <div class="music-progress">
-                        <span class="music-time" id="current-time">0:00</span>
-                        <div class="music-progress-bar" id="progress-bar">
-                            <div class="music-progress-fill" id="progress-fill"></div>
-                        </div>
-                        <span class="music-time" id="total-time">3:00</span>
-                    </div>
-                </div>
-            </div>
-            <div class="music-disclaimer">
-                <p>环境音为站内原创氛围片段，仅供同好交流，非商业用途。</p>
-            </div>
-        </div>
+        <p class="stf-listen-bridge">
+            <a class="stf-listen-link" href="../index.html#music">去夜电台听</a>
+        </p>
     </section>
 
     <!-- 尾页：恢复为大版本更新前的夜电台样式（频谱 EQ · FREQ 90.72 MHz · ON AIR） -->
@@ -1104,7 +1065,7 @@
                     <li><a href="#stf-community">讨论区帖子流</a></li>
                     <li><a href="#characters-archive">角色档案库</a></li>
                     <li><a href="#worldview">世界观考据</a></li>
-                    <li><a href="#music">音乐空间</a></li>
+                    <li><a href="../index.html#music">去夜电台听</a></li>
                 </ul>
             </div>
             <div class="sn-footer__col sn-footer__col--links">
@@ -1361,7 +1322,7 @@
     <!-- Stage II: 15 个本地 JS 合并为 1 个 bundle（696KB→534KB ↓23.3%）+ SRI 完整性校验 -->
     <!-- forum-supabase.js 内含 waitForSDK 轮询，不依赖 CDN SDK 严格顺序；bundle 可安全先于 SDK 加载 -->
     <script defer src="../dist/bundle-forum.js?v=11.7.6"
-            integrity="sha384-xVfBoGHwxAehFYh/thssUVKil6YmQl+kCocE7LHBLJJTrUU0tmh6HwaSIHW1aigQ"
+            integrity="sha384-K79Dgxe+os4dH3fUoeHj9tk5PqXzg4X96m02jI9Qq703lXZJQcqAjWVxORZzC7it"
             crossorigin="anonymous"></script>
     <!-- 同步状态监测 / 主动同步按钮：独立加载，确保无论 bundle 是否执行都会挂载
          （forum-sync.js 自带幂等守卫，重复加载不会双初始化）。需在 StarTorchData 之后。 -->
@@ -1373,6 +1334,7 @@
     <script type="module" src="../js/web-vitals-collector.js"></script>
     <!-- donation.js 已合并入 bundle-forum.js（Stage II） -->
     <script src="js/forum-music.js" defer></script>
+    <script src="js/forum-letters.js" defer></script>
     <script src="../js/sw-register.js" defer></script>
 </body>
 </html>

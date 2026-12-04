@@ -11,12 +11,12 @@
 
 :root {
   /* Paper / ink — academic perceptual space */
-  --stf-paper: oklch(14% 0.03 250deg);
-  --stf-paper-2: oklch(18% 0.035 250deg);
-  --stf-paper-3: oklch(22% 0.04 252deg);
-  --stf-ink: oklch(95% 0.015 250deg);
-  --stf-ink-2: oklch(78% 0.03 250deg);
-  --stf-ink-3: oklch(62% 0.03 250deg);
+  --stf-paper: #0E1420;
+  --stf-paper-2: #151D2D;
+  --stf-paper-3: #1C2740;
+  --stf-ink: #EEF2F8;
+  --stf-ink-2: #C7D2E4;
+  --stf-ink-3: #8998B2;
 
   /* 学院蓝权威值 → shared tokens mapped */
   --stf-brand: var(--color-blue);
@@ -32,17 +32,17 @@
 
   /* Text */
   --stf-text: var(--color-mist);
-  --stf-text-muted: oklch(78% 0.03 250deg / 0.68);
+  --stf-text-muted: rgba(199, 210, 228, 0.68);
 
   /* Surface system */
-  --stf-surface-0: oklch(14% 0.03 250deg / 0.96);
-  --stf-surface-1: oklch(96% 0.01 250deg / 0.085);
-  --stf-surface-2: oklch(96% 0.01 250deg / 0.12);
-  --stf-edge: oklch(78% 0.06 250deg / 0.22);
-  --stf-edge-strong: oklch(78% 0.06 250deg / 0.38);
-  --stf-inset: inset 0 1px 0 oklch(96% 0.01 250deg / 0.1);
-  --stf-metal: 0 0 0 1px oklch(78% 0.06 250deg / 0.2), var(--stf-inset);
-  --stf-focus: 0 0 0 2px oklch(14% 0.03 250deg / 0.95), 0 0 0 4px oklch(78% 0.06 250deg / 0.55);
+  --stf-surface-0: rgba(14, 20, 32, 0.96);
+  --stf-surface-1: rgba(238, 242, 248, 0.085);
+  --stf-surface-2: rgba(238, 242, 248, 0.12);
+  --stf-edge: rgba(168, 196, 240, 0.22);
+  --stf-edge-strong: rgba(168, 196, 240, 0.38);
+  --stf-inset: inset 0 1px 0 rgba(238, 242, 248, 0.1);
+  --stf-metal: 0 0 0 1px rgba(168, 196, 240, 0.2), var(--stf-inset);
+  --stf-focus: 0 0 0 2px rgba(14, 20, 32, 0.95), 0 0 0 4px rgba(168, 196, 240, 0.55);
 
   /* Scene → signature */
   --sig-accent: var(--stf-brand-light);
@@ -72,16 +72,16 @@
   --c-primary: var(--color-blue);
   --c-primary-strong: var(--color-blue-deep);
   --c-primary-soft: var(--color-blue-light);
-  --c-primary-dim: oklch(68% 0.12 255deg / 0.14);
+  --c-primary-dim: rgba(109, 143, 214, 0.14);
   --c-core-white: var(--color-snow);
   --c-core-blue: var(--color-blue);
   --c-core-blue-light: var(--color-blue-light);
 
   /* Surface & shadow */
-  --surface-accent: oklch(68% 0.12 255deg / 0.14);
-  --surface-accent-border: oklch(68% 0.12 255deg / 0.35);
-  --shadow-glow: 0 0 22px oklch(68% 0.12 255deg / 0.12);
-  --focus-ring: oklch(78% 0.06 250deg / 0.55);
+  --surface-accent: rgba(109, 143, 214, 0.14);
+  --surface-accent-border: rgba(109, 143, 214, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(109, 143, 214, 0.22);
+  --focus-ring: rgba(168, 196, 240, 0.55);
 
   /* Character identity aliases → shared tokens */
   --aimisi-gold: var(--color-gold);
@@ -108,17 +108,17 @@
   --bg-gradient-3: var(--stf-bg-bottom);
 
   /* Glass — forum variant */
-  --glass-bg: oklch(96% 0.01 250deg / 0.075);
-  --glass-bg-hover: oklch(96% 0.01 250deg / 0.1);
-  --glass-border: oklch(96% 0.01 250deg / 0.14);
-  --glass-border-hover: oklch(78% 0.06 250deg / 0.5);
+  --glass-bg: rgba(238, 242, 248, 0.075);
+  --glass-bg-hover: rgba(238, 242, 248, 0.1);
+  --glass-border: rgba(238, 242, 248, 0.14);
+  --glass-border-hover: rgba(168, 196, 240, 0.5);
   --glass-blur: blur(12px) saturate(120%);
 
   /* Surface — forum variant */
-  --surface-card: oklch(96% 0.01 250deg / 0.085);
-  --surface-card-border: oklch(96% 0.01 250deg / 0.14);
-  --surface-inset: oklch(96% 0.01 250deg / 0.05);
-  --nav-bg: oklch(14% 0.03 250deg / 0.82);
+  --surface-card: rgba(238, 242, 248, 0.085);
+  --surface-card-border: rgba(238, 242, 248, 0.14);
+  --surface-inset: rgba(238, 242, 248, 0.05);
+  --nav-bg: rgba(14, 20, 32, 0.92);
 
   /* Font stacks */
   --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;

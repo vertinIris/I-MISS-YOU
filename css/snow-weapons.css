@@ -145,7 +145,8 @@
         color-mix(in srgb, var(--color-pink-warm) 35%, transparent),
         transparent
     );
-    clip-path: polygon(0 0, 100% 0, 88% 100%, 50% 55%, 12% 100%);
+    clip-path: none;
+    -webkit-clip-path: none;
 }
 .sn-envelope__stamp {
     position: absolute;

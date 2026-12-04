@@ -19,8 +19,8 @@ const jsFiles = [
     'js/snow-easter.js', 'js/secret-portal.js', 'js/snow-realm.js',
     'forum/js/forum.js', 'forum/js/forum-auth.js', 'forum/js/forum-cloud.js',
     'forum/js/forum-chat.js', 'forum/js/forum-data.js', 'forum/js/forum-sync.js',
-    'forum/js/forum-upload.js', 'forum/js/forum-easter.js', 'forum/js/forum-supabase.js',
-      'js/reset-password.js'
+    'forum/js/forum-upload.js',     'forum/js/forum-easter.js', 'forum/js/forum-supabase.js',
+      'js/reset-password.js', 'forum/js/forum-music.js'
 ];
 
 const assets = [
@@ -47,7 +47,12 @@ const symbolChecks = [
     { file: 'docs/CONTENT-PIPELINE.md', includes: ['content:build', '论坛内容'] },
     { file: 'forum/js/forum-auth.js', includes: ['updateNickname', 'signOut', 'applyUser'] },
     { file: 'forum/js/forum-chat.js', includes: ['setChatExpanded', 'touchSelfPresence'] },
-    { file: 'forum/forum.css', includes: ['transform: none !important', '--stf-z-chat-expand', 'stf-post-detail', '#worldview:target .reveal'] }
+    { file: 'forum/forum.css', includes: ['transform: none !important', '--stf-z-chat-expand', 'stf-post-detail', '#worldview:target .reveal'] },
+    { file: 'js/supabase-loader.js', includes: ['forum/js/supabase.min.js', '__supabaseLoadFailed'] },
+    { file: 'scripts/build-phase2.mjs', includes: ['匹配数 0 视为构建失败'] },
+    { file: 'index.html', includes: ['sig-freqbar', 'id="play-btn"', 'id="music-live"', 'id="music-volume"', 'sn-footer', '90.72'] },
+    { file: 'forum/index.html', includes: ['id="stf-listen"', '去夜电台听', 'id="stf-hidden-trigger"', 'sn-footer'] },
+    { file: 'js/repository.js', includes: ['function personName'] },
 ];
 
 /** 期望存在的 migration 前缀（020 有 tables/chat 双文件属历史命名，均计入） */
@@ -226,6 +231,35 @@ console.log('\n=== 本地引用存在性 ===');
         uniq.forEach(b => { console.log('FAIL 坏引用', b); failed++; });
     } else {
         console.log(`OK ${pages.length} 个页面本地引用均存在`);
+    }
+}
+
+console.log('\n=== 本切片回归 ===');
+{
+    const home = readFileSync(join(root, 'index.html'), 'utf8');
+    const forum = readFileSync(join(root, 'forum/index.html'), 'utf8');
+    if (home.includes('关注者') || home.includes('获赞')) {
+        console.log('FAIL 主站仍有零计数社交栏');
+        failed++;
+    } else console.log('OK 主站不再展示关注者/获赞');
+    if (!home.includes('class="sig-freqbar"') || !home.includes('class="sn-footer"')) {
+        console.log('FAIL 主站红线 DOM 缺失');
+        failed++;
+    } else console.log('OK 主站 freqbar / sn-footer 仍在');
+    if (forum.includes('id="play-btn"') || forum.includes('飞行雪绒的音乐空间') || forum.includes('src: ""')) {
+        console.log('FAIL 论坛仍有空音乐主舞台');
+        failed++;
+    } else console.log('OK 论坛无空播放器');
+    if (!forum.includes('id="stf-hidden-trigger"') || !forum.includes('class="sn-footer"')) {
+        console.log('FAIL 论坛红线 DOM 缺失');
+        failed++;
+    } else console.log('OK 论坛彩蛋入口 / sn-footer 仍在');
+    const dedupe = spawnSync(process.execPath, [join(root, 'scripts/import-dedupe-check.mjs')], { encoding: 'utf8' });
+    if (dedupe.stdout) process.stdout.write(dedupe.stdout);
+    if (dedupe.status !== 0) {
+        if (dedupe.stderr) process.stderr.write(dedupe.stderr);
+        console.log('FAIL importData 去重');
+        failed++;
     }
 }
 

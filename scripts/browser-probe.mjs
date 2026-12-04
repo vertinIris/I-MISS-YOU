@@ -125,17 +125,14 @@ async function probe(path) {
         }
         await page.keyboard.press('Escape');
 
-        const orbit = await page.evaluate(() => ({
-            active: document.documentElement.classList.contains('archive-orbit-active'),
-            n: document.querySelectorAll('#archive-orbit-ring .archive-float').length,
-            w: window.innerWidth
+        const cabinet = await page.evaluate(() => ({
+            spinning: document.documentElement.classList.contains('archive-orbit-active'),
+            n: document.querySelectorAll('#archive-cabinet .character-archive-name').length,
+            names: Array.from(document.querySelectorAll('#archive-cabinet .character-archive-name')).map(el => el.textContent.trim())
         }));
-        if (orbit.w >= 900) {
-            if (orbit.active && orbit.n > 0) ok('角色环已激活 n=' + orbit.n);
-            else fail('宽屏下角色环未激活 ' + JSON.stringify(orbit));
-        } else {
-            ok('窄屏跳过角色环断言 w=' + orbit.w);
-        }
+        if (cabinet.spinning) fail('档案柜仍标记为轨道 ' + JSON.stringify(cabinet));
+        else if (cabinet.n === 7 && cabinet.names.includes('洛瑟菈')) ok('隔板柜七牌静止');
+        else fail('隔板柜铭牌不齐 ' + JSON.stringify(cabinet));
 
         await page.setViewportSize({ width: 360, height: 720 });
         await page.waitForTimeout(200);

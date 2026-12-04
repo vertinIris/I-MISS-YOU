@@ -936,12 +936,24 @@
             var data = JSON.parse(jsonString);
             if (!data.comments || !data.submissions) return false;
 
+            /* 评论对象的人名在 name（mergeFields / mapCloudComment / localDeleteComment）。
+               旧去重读 author：两边都是 undefined，同文不同人会被当成重复丢掉。
+               name 缺失时才回退 author，兼容极旧导出。不改其它存储键。 */
+            function personName(c) {
+                if (!c) return '';
+                if (c.name != null && String(c.name) !== '') return String(c.name);
+                if (c.author != null && String(c.author) !== '') return String(c.author);
+                return '';
+            }
+
             /* 写入评论 */
             for (var targetId in data.comments) {
                 var existing = localGetComments(targetId);
-                var merged = existing.concat(data.comments[targetId].filter(function(c) {
+                var incoming = data.comments[targetId];
+                if (!Array.isArray(incoming)) continue;
+                var merged = existing.concat(incoming.filter(function(c) {
                     return !existing.some(function(e) {
-                        return e.text === c.text && e.author === c.author;
+                        return e.text === c.text && personName(e) === personName(c);
                     });
                 }));
                 safeSetItem('fxre_comments_' + targetId, JSON.stringify(merged));

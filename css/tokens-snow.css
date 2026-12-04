@@ -11,20 +11,20 @@
 
 :root {
   /* Paper / ink — brand-specific perceptual space */
-  --sn-paper: oklch(12% 0.02 350deg);
-  --sn-paper-2: oklch(16% 0.025 350deg);
-  --sn-paper-3: oklch(20% 0.03 348deg);
-  --sn-ink: oklch(96% 0.01 350deg);
-  --sn-ink-2: oklch(82% 0.02 350deg);
-  --sn-ink-3: oklch(68% 0.025 350deg);
-  --sn-rule: oklch(40% 0.04 350deg / 0.35);
+  --sn-paper: #161218;
+  --sn-paper-2: #1c1820;
+  --sn-paper-3: #241e28;
+  --sn-ink: #F7F3F7;
+  --sn-ink-2: #D9D2DE;
+  --sn-ink-3: #A89AAB;
+  --sn-rule: rgba(168, 154, 171, 0.35);
 
-  /* Accent — 雪绒粉 */
-  --sn-accent: oklch(72% 0.14 350deg);
-  --sn-accent-strong: oklch(64% 0.16 348deg);
-  --sn-accent-soft: oklch(84% 0.08 350deg);
-  --sn-mist: oklch(92% 0.03 350deg);
-  --sn-ice: oklch(78% 0.06 230deg);
+  /* Accent — 雪绒粉，唯一主玫瑰 */
+  --sn-accent: #F4729B;
+  --sn-accent-strong: #E05A86;
+  --sn-accent-soft: #F9AEC7;
+  --sn-mist: #F7E8EE;
+  --sn-ice: #A8D8FF;
 
   /* Scene → signature */
   --sig-accent: var(--color-pink);
@@ -35,7 +35,7 @@
   --c-primary: var(--color-pink);
   --c-primary-strong: var(--color-pink-deep);
   --c-primary-soft: var(--color-pink-soft);
-  --c-primary-dim: oklch(72% 0.14 350deg / 0.14);
+  --c-primary-dim: rgba(244, 114, 155, 0.14);
   --c-core-white: var(--color-snow);
   --c-core-blue: var(--color-blue);
   --c-core-blue-light: var(--color-blue-light);
@@ -57,7 +57,7 @@
   --bg-tertiary: var(--sn-paper-3);
   --bg-gradient-1: var(--sn-paper);
   --bg-gradient-2: #180e16;
-  --bg-gradient-3: #0e0a12;
+  --bg-gradient-3: #161218;
 
   /* Legacy text aliases */
   --text-primary: var(--sn-ink);
@@ -65,23 +65,23 @@
   --text-tertiary: var(--sn-ink-3);
 
   /* Glass system — brand-specific */
-  --glass-bg: oklch(96% 0.01 350deg / 0.075);
-  --glass-bg-hover: oklch(96% 0.01 350deg / 0.1);
-  --glass-border: oklch(96% 0.01 350deg / 0.14);
-  --glass-border-hover: oklch(72% 0.14 350deg / 0.4);
+  --glass-bg: rgba(247, 243, 247, 0.075);
+  --glass-bg-hover: rgba(247, 243, 247, 0.1);
+  --glass-border: rgba(247, 243, 247, 0.14);
+  --glass-border-hover: rgba(244, 114, 155, 0.4);
   --glass-blur: blur(12px) saturate(120%);
 
   /* Surface system */
-  --surface-card: oklch(96% 0.01 350deg / 0.085);
-  --surface-card-border: oklch(96% 0.01 350deg / 0.14);
-  --surface-inset: oklch(96% 0.01 350deg / 0.05);
+  --surface-card: rgba(247, 243, 247, 0.085);
+  --surface-card-border: rgba(247, 243, 247, 0.14);
+  --surface-inset: rgba(247, 243, 247, 0.05);
   --surface-accent: var(--c-primary-dim);
-  --surface-accent-border: oklch(72% 0.14 350deg / 0.35);
+  --surface-accent-border: rgba(244, 114, 155, 0.35);
 
   /* Shadow & focus */
-  --shadow-glow: 0 0 28px oklch(72% 0.14 350deg / 0.12);
-  --focus-ring: oklch(72% 0.14 350deg / 0.55);
-  --nav-bg: oklch(12% 0.02 350deg / 0.82);
+  --shadow-glow: 0 0 0 1px rgba(244, 114, 155, 0.2);
+  --focus-ring: rgba(244, 114, 155, 0.55);
+  --nav-bg: rgba(22, 18, 24, 0.92);
 
   /* Character identity aliases → shared tokens */
   --aimisi-gold: var(--color-gold);
@@ -103,7 +103,7 @@
   --dur-fast: 160ms;
   --dur-base: 280ms;
   --dur-slow: 520ms;
-  --sn-focus: 0 0 0 2px oklch(12% 0.02 350deg / 0.95), 0 0 0 4px oklch(72% 0.14 350deg / 0.55);
+  --sn-focus: 0 0 0 2px rgba(22, 18, 24, 0.95), 0 0 0 4px rgba(244, 114, 155, 0.55);
 
   /* Font stacks */
   --font-display: "ZCOOL XiaoWei", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;

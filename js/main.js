@@ -176,6 +176,8 @@
     document.head.appendChild(snowStyle);
 
     function initMagneticButtons() {
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (coarse) return;
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
         var btns = document.querySelectorAll('.magnetic');
         for (var i = 0; i < btns.length; i++) {
@@ -347,7 +349,7 @@
             if (!opt) return;
             var loc = opt.getAttribute('data-location');
             var realm = opt.getAttribute('data-realm');
-            current.textContent = '在线 · ' + loc;
+            current.textContent = '今夜从这里收听 · ' + loc;
             for (var j = 0; j < options.length; j++) options[j].classList.remove('active');
             opt.classList.add('active');
             applySnowRealm(loc, realm, writeOpts);
@@ -486,6 +488,37 @@
 
         if (!playBtn) return;
 
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var live = document.getElementById('music-live');
+        var volumeInput = document.getElementById('music-volume');
+        var progressBar = document.getElementById('progress-bar');
+        var PREFS_KEY = 'fxre_music_prefs';
+        musicPlayer.volume = 0.15;
+
+        function readPrefs() {
+            try {
+                var raw = safeGetItem(PREFS_KEY);
+                if (!raw) return {};
+                var data = JSON.parse(raw);
+                return (data && typeof data === 'object') ? data : {};
+            } catch (_) { return {}; }
+        }
+        function writePrefs(partial) {
+            var prev = readPrefs();
+            var next = {
+                track: partial.track != null ? partial.track : (typeof prev.track === 'number' ? prev.track : musicPlayer.currentTrack),
+                volume: partial.volume != null ? partial.volume : (typeof prev.volume === 'number' ? prev.volume : musicPlayer.volume)
+            };
+            safeSetItem(PREFS_KEY, JSON.stringify(next));
+        }
+        var prefs = readPrefs();
+        if (typeof prefs.volume === 'number' && isFinite(prefs.volume)) {
+            musicPlayer.volume = Math.max(0, Math.min(1, prefs.volume));
+        }
+        if (typeof prefs.track === 'number' && prefs.track >= 0 && prefs.track < musicPlayer.tracks.length) {
+            musicPlayer.currentTrack = prefs.track;
+        }
+
         function formatTime(sec) {
             var m = Math.floor(sec / 60);
             var s = Math.floor(sec % 60);
@@ -498,8 +531,53 @@
             if (trackMeta) trackMeta.textContent = '飞行雪绒 · ' + track.meta;
             if (totalTime) totalTime.textContent = formatTime(track.duration);
             for (var i = 0; i < trackItems.length; i++) {
-                trackItems[i].classList.toggle('active', parseInt(trackItems[i].getAttribute('data-track'), 10) === musicPlayer.currentTrack);
+                var on = parseInt(trackItems[i].getAttribute('data-track'), 10) === musicPlayer.currentTrack;
+                trackItems[i].classList.toggle('active', on);
+                trackItems[i].setAttribute('aria-current', on ? 'true' : 'false');
             }
+            writePrefs({ track: musicPlayer.currentTrack });
+        }
+
+        function paintProgress(elapsed, duration) {
+            var ratio = duration ? Math.max(0, Math.min(1, elapsed / duration)) : 0;
+            var progressFill = document.getElementById('progress-fill');
+            var currentTime = document.getElementById('current-time');
+            if (progressFill) progressFill.style.width = (ratio * 100) + '%';
+            if (currentTime) currentTime.textContent = formatTime(elapsed);
+            if (progressBar) {
+                progressBar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+                progressBar.setAttribute('aria-valuetext', formatTime(elapsed) + ' / ' + formatTime(duration || 0));
+            }
+        }
+
+        function setPlayChrome(state) {
+            var playing = state === 'playing';
+            var playIcon = playBtn.querySelector('.play-icon');
+            var pauseIcon = playBtn.querySelector('.pause-icon');
+            if (playIcon) playIcon.style.display = playing ? 'none' : '';
+            if (pauseIcon) pauseIcon.style.display = playing ? '' : 'none';
+            playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+            playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+            if (disc) disc.classList.toggle('playing', playing);
+            var tapeDeck = document.querySelector('.tape-deck');
+            if (tapeDeck) tapeDeck.classList.toggle('playing', playing);
+            var track = musicPlayer.tracks[musicPlayer.currentTrack];
+            if (live) {
+                var lead = playing ? '正在播出' : (state === 'paused' ? '已暂停' : '未播出');
+                live.textContent = lead + ' · ' + track.name;
+            }
+        }
+
+        function applyVolume(v) {
+            musicPlayer.volume = Math.max(0, Math.min(1, v));
+            if (musicPlayer.masterGain && musicPlayer.audioCtx) {
+                var gain = musicPlayer.masterGain.gain;
+                var now = musicPlayer.audioCtx.currentTime;
+                gain.cancelScheduledValues(now);
+                gain.setValueAtTime(gain.value, now);
+                gain.linearRampToValueAtTime(musicPlayer.volume, now + 0.08);
+            }
+            writePrefs({ volume: musicPlayer.volume });
         }
 
         function playTrack() {
@@ -507,7 +585,7 @@
                 try {
                     musicPlayer.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                     musicPlayer.masterGain = musicPlayer.audioCtx.createGain();
-                    musicPlayer.masterGain.gain.value = 0.15;
+                    musicPlayer.masterGain.gain.value = musicPlayer.volume;
                     musicPlayer.analyser = musicPlayer.audioCtx.createAnalyser();
                     musicPlayer.analyser.fftSize = 128;
                     musicPlayer.masterGain.connect(musicPlayer.analyser);
@@ -526,11 +604,7 @@
             var track = musicPlayer.tracks[musicPlayer.currentTrack];
             scheduleNotes(track);
 
-            playBtn.querySelector('.play-icon').style.display = 'none';
-            playBtn.querySelector('.pause-icon').style.display = '';
-            if (disc) disc.classList.add('playing');
-            var tapeDeck = document.querySelector('.tape-deck');
-            if (tapeDeck) tapeDeck.classList.add('playing');
+            setPlayChrome('playing');
             startVisualizer();
             updateProgress();
         }
@@ -549,11 +623,7 @@
         function pauseTrack() {
             if (musicPlayer.audioCtx) musicPlayer.elapsed = musicPlayer.audioCtx.currentTime - musicPlayer.playStartTime;
             stopTrack();
-            playBtn.querySelector('.play-icon').style.display = '';
-            playBtn.querySelector('.pause-icon').style.display = 'none';
-            if (disc) disc.classList.remove('playing');
-            var tapeDeck = document.querySelector('.tape-deck');
-            if (tapeDeck) tapeDeck.classList.remove('playing');
+            setPlayChrome('paused');
             stopVisualizer();
         }
 
@@ -710,6 +780,7 @@
         }
 
         function startVisualizer() {
+            if (reduceMotion) return;
             if (!musicPlayer.vizCanvas || !musicPlayer.analyser) return;
             musicPlayer.vizCtx = musicPlayer.vizCanvas.getContext('2d');
             var canvas = musicPlayer.vizCanvas;
@@ -736,9 +807,8 @@
                     var barHeight = (value / 255) * h * 0.8 + 2;
                     var x = i * barWidth;
                     var grad = musicPlayer.vizCtx.createLinearGradient(0, h, 0, h - barHeight);
-                    grad.addColorStop(0, 'rgba(255, 107, 157, 0.8)');
-                    grad.addColorStop(0.5, 'rgba(182, 107, 255, 0.6)');
-                    grad.addColorStop(1, 'rgba(107, 138, 255, 0.4)');
+                    grad.addColorStop(0, 'rgba(244, 114, 155, 0.85)');
+                    grad.addColorStop(1, 'rgba(168, 216, 255, 0.45)');
                     musicPlayer.vizCtx.fillStyle = grad;
                     musicPlayer.vizCtx.fillRect(x + 1, h - barHeight, barWidth - 2, barHeight);
                 }
@@ -761,10 +831,7 @@
             var track = musicPlayer.tracks[musicPlayer.currentTrack];
             var elapsed = musicPlayer.audioCtx.currentTime - musicPlayer.playStartTime;
             if (elapsed >= track.duration) { nextTrack(); return; }
-            var progressFill = document.getElementById('progress-fill');
-            var currentTime = document.getElementById('current-time');
-            if (progressFill) progressFill.style.width = (elapsed / track.duration * 100) + '%';
-            if (currentTime) currentTime.textContent = formatTime(elapsed);
+            paintProgress(elapsed, track.duration);
             setTimeout(updateProgress, 500);
         }
 
@@ -788,6 +855,15 @@
             playTrack();
         }
 
+        function seekTo(elapsedSec) {
+            var track = musicPlayer.tracks[musicPlayer.currentTrack];
+            musicPlayer.elapsed = Math.max(0, Math.min(track.duration, elapsedSec));
+            if (musicPlayer.audioCtx && musicPlayer.isPlaying) {
+                musicPlayer.playStartTime = musicPlayer.audioCtx.currentTime - musicPlayer.elapsed;
+            }
+            paintProgress(musicPlayer.elapsed, track.duration);
+        }
+
         playBtn.addEventListener('click', function() {
             if (musicPlayer.isPlaying) pauseTrack();
             else playTrack();
@@ -797,6 +873,8 @@
 
         for (var i = 0; i < trackItems.length; i++) {
             (function(item) {
+                if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
+                if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
                 item.addEventListener('click', function() {
                     var module = document.querySelector('.music-module');
                     if (module) { module.classList.add('sig-tape-skip'); setTimeout(function() { module.classList.remove('sig-tape-skip'); }, 300); }
@@ -806,22 +884,51 @@
                     updateTrackInfo();
                     playTrack();
                 });
+                item.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        item.click();
+                    }
+                });
             })(trackItems[i]);
         }
 
-        var progressBar = document.getElementById('progress-bar');
         if (progressBar) {
             progressBar.addEventListener('click', function(e) {
-                if (!musicPlayer.audioCtx || !musicPlayer.isPlaying) return;
                 var rect = progressBar.getBoundingClientRect();
+                if (!rect.width) return;
                 var ratio = (e.clientX - rect.left) / rect.width;
                 var track = musicPlayer.tracks[musicPlayer.currentTrack];
-                musicPlayer.elapsed = ratio * track.duration;
-                musicPlayer.playStartTime = musicPlayer.audioCtx.currentTime - musicPlayer.elapsed;
+                seekTo(ratio * track.duration);
+            });
+            progressBar.addEventListener('keydown', function(e) {
+                var track = musicPlayer.tracks[musicPlayer.currentTrack];
+                var step = (e.key === 'PageUp' || e.key === 'PageDown') ? 15 : 5;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+                    e.preventDefault();
+                    seekTo(musicPlayer.elapsed + step);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+                    e.preventDefault();
+                    seekTo(musicPlayer.elapsed - step);
+                } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    seekTo(0);
+                } else if (e.key === 'End') {
+                    e.preventDefault();
+                    seekTo(track.duration);
+                }
+            });
+        }
+
+        if (volumeInput) {
+            volumeInput.value = String(Math.round(musicPlayer.volume * 100));
+            volumeInput.addEventListener('input', function() {
+                applyVolume((parseInt(volumeInput.value, 10) || 0) / 100);
             });
         }
 
         updateTrackInfo();
+        setPlayChrome('idle');
     }
 
     /* === 鸣潮共振按钮特效系统 === */
@@ -3015,7 +3122,7 @@
             '<h3 class="today-pick-title">' + escapeHTML(pick.title) + '</h3>' +
             '<div class="today-pick-meta">' + escapeHTML(pick.name) + ' · ' + pick.timeStr + '</div>' +
             '<p class="today-pick-excerpt">' + escapeHTML(excerpt) + '</p>' +
-            '<button type="button" class="today-pick-link" data-pick-id="' + pick.id + '">查看作品 →</button>'
+            '<button type="button" class="today-pick-link" data-pick-id="' + pick.id + '">打开这封来信</button>'
         );
         el.hidden = false;
         var linkBtn = body.querySelector('.today-pick-link');
